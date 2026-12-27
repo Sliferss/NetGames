@@ -1,0 +1,15 @@
+﻿.auth-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 3rem 1rem;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 60rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 30px rgba(36, 107, 99, 0.08);
+}

@@ -1,0 +1,36 @@
+﻿@inherits LayoutComponentBase
+
+<div class="public-shell">
+    <header class="public-header">
+        <a class="brand" href="">
+            <span class="brand-mark" aria-hidden="true">NG</span>
+            NetGames
+        </a>
+
+        <nav class="public-nav">
+            <AuthorizeView>
+                <Authorized>
+                    <a class="btn btn-primary" href="dashboard">Dashboard</a>
+                </Authorized>
+                <NotAuthorized>
+                    <a class="btn btn-link" href="Account/Login?ReturnUrl=%2Fdashboard">Log in</a>
+                    <a class="btn btn-primary" href="Account/Register?ReturnUrl=%2Fdashboard">Sign up</a>
+                </NotAuthorized>
+            </AuthorizeView>
+        </nav>
+    </header>
+
+    <main class="public-main">
+        @Body
+    </main>
+
+    <footer class="public-footer">
+        <small>NetGames · a C# skill-up project</small>
+    </footer>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>

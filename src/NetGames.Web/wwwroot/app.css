@@ -58,3 +58,80 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* =========================================================
+   NetGames theme
+   ========================================================= */
+:root {
+    --ng-mint: #A8DCD2; /* light mint cyan: accents, borders */
+    --ng-teal: #378F83; /* dark teal mint: decorative, focus rings */
+    --ng-pale: #D5EDE7; /* pale cyan green: section backgrounds */
+    --ng-deep: #246B63; /* deep teal green: headings, buttons, links */
+    --ng-deeper: #1B524C; /* hover state for deep teal */
+    --ng-bg: #F4FAF8; /* page background */
+    --ng-text: #1E2F2C;
+    --ng-muted: #55706B;
+}
+
+html, body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--ng-bg);
+    color: var(--ng-text);
+}
+
+h1, h2, h3, h4, h5 {
+    color: var(--ng-deep);
+}
+
+a, .btn-link {
+    color: var(--ng-deep);
+}
+
+    a:hover, .btn-link:hover {
+        color: var(--ng-deeper);
+    }
+
+/* Primary buttons */
+.btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--ng-deep);
+    --bs-btn-border-color: var(--ng-deep);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--ng-deeper);
+    --bs-btn-hover-border-color: var(--ng-deeper);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--ng-deeper);
+    --bs-btn-active-border-color: var(--ng-deeper);
+    --bs-btn-disabled-bg: var(--ng-teal);
+    --bs-btn-disabled-border-color: var(--ng-teal);
+    color: #fff;
+    background-color: var(--ng-deep);
+    border-color: var(--ng-deep);
+}
+
+/* Outline buttons */
+.btn-outline-primary {
+    --bs-btn-color: var(--ng-deep);
+    --bs-btn-border-color: var(--ng-teal);
+    --bs-btn-hover-color: var(--ng-deep);
+    --bs-btn-hover-bg: var(--ng-pale);
+    --bs-btn-hover-border-color: var(--ng-deep);
+    --bs-btn-active-color: var(--ng-deep);
+    --bs-btn-active-bg: var(--ng-mint);
+    --bs-btn-active-border-color: var(--ng-deep);
+}
+
+/* Focus rings and form controls */
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus,
+.form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem var(--ng-teal);
+}
+
+.form-control:focus {
+    border-color: var(--ng-teal);
+}
+
+.form-check-input:checked {
+    background-color: var(--ng-deep);
+    border-color: var(--ng-deep);
+}

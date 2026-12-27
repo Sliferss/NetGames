@@ -1,7 +1,54 @@
 ﻿@page "/"
+@layout NetGames.Web.Components.Layout.PublicLayout
 
-<PageTitle>Home</PageTitle>
+<PageTitle>NetGames · Play, compete, top the leaderboard</PageTitle>
 
-<h1>Hello, world!</h1>
+<section class="hero">
+    <div>
+        <p class="eyebrow">The C# skill-up arcade</p>
+        <h1>Games built by our devs.<br />Play, compete, top the leaderboard.</h1>
+        <p class="intro">
+            Create an account, pick a game made by the team, and see how you rank against everyone else.
+        </p>
 
-Welcome to your new app.
+        <AuthorizeView>
+            <Authorized>
+                <a class="btn btn-primary btn-lg" href="dashboard">Go to your dashboard</a>
+            </Authorized>
+            <NotAuthorized>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="Account/Register?ReturnUrl=%2Fdashboard">Create an account</a>
+                    <a class="btn btn-outline-primary btn-lg" href="Account/Login?ReturnUrl=%2Fdashboard">Log in</a>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </div>
+
+    <div class="hero-tiles" aria-hidden="true">
+        <span class="tile">✕○</span>
+        <span class="tile tile-mint">♞</span>
+        <span class="tile tile-deep">⚄</span>
+        <span class="tile tile-teal">?</span>
+    </div>
+</section>
+
+<section class="steps">
+    <h2>How it works</h2>
+    <div class="step-grid">
+        <article class="step">
+            <span class="step-num">1</span>
+            <h3>Create an account</h3>
+            <p>Sign up with your email. Your player profile is set up automatically.</p>
+        </article>
+        <article class="step">
+            <span class="step-num">2</span>
+            <h3>Pick a game</h3>
+            <p>Browse the library of games built in C# and Blazor by the dev team.</p>
+        </article>
+        <article class="step">
+            <span class="step-num">3</span>
+            <h3>Climb the leaderboard</h3>
+            <p>Every win counts. Track your stats per game and overall.</p>
+        </article>
+    </div>
+</section>

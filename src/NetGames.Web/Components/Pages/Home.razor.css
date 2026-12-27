@@ -1,0 +1,134 @@
+﻿.hero {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    padding: clamp(3rem, 8vw, 6rem) clamp(1rem, 6vw, 5rem);
+    background: linear-gradient(160deg, var(--ng-pale) 0%, #fff 100%);
+}
+
+.eyebrow {
+    margin-bottom: 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ng-deep);
+}
+
+.hero h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.intro {
+    max-width: 36rem;
+    margin-bottom: 2rem;
+    font-size: 1.15rem;
+    color: var(--ng-muted);
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* Rounded square tiles: a preview of the game library style */
+.hero-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 9rem));
+    gap: 1.25rem;
+    justify-content: center;
+}
+
+.tile {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 1.5rem;
+    font-size: 2.75rem;
+    font-weight: 700;
+    color: var(--ng-deep);
+    background: #fff;
+    border: 2px solid var(--ng-mint);
+    box-shadow: 0 10px 25px rgba(36, 107, 99, 0.12);
+}
+
+.tile-mint {
+    background: var(--ng-mint);
+    transform: translateY(1.5rem);
+}
+
+.tile-deep {
+    background: var(--ng-deep);
+    color: #fff;
+    border-color: var(--ng-deep);
+}
+
+.tile-teal {
+    background: var(--ng-teal);
+    color: #fff;
+    border-color: var(--ng-teal);
+    transform: translateY(1.5rem);
+}
+
+.steps {
+    padding: 4rem clamp(1rem, 6vw, 5rem);
+    background: #fff;
+}
+
+    .steps h2 {
+        margin-bottom: 2.5rem;
+        text-align: center;
+        font-weight: 700;
+    }
+
+.step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.5rem;
+    max-width: 64rem;
+    margin: 0 auto;
+}
+
+.step {
+    padding: 1.75rem;
+    border-radius: 1rem;
+    background: var(--ng-bg);
+    border: 1px solid var(--ng-pale);
+}
+
+.step-num {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-bottom: 1rem;
+    border-radius: 0.6rem;
+    background: var(--ng-mint);
+    color: var(--ng-deep);
+    font-weight: 700;
+}
+
+.step h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.step p {
+    margin: 0;
+    color: var(--ng-muted);
+}
+
+@media (max-width: 768px) {
+    .hero {
+        grid-template-columns: 1fr;
+    }
+
+    .hero-tiles {
+        grid-template-columns: repeat(2, 7rem);
+    }
+}

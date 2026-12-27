@@ -135,3 +135,90 @@ a, .btn-link {
     background-color: var(--ng-deep);
     border-color: var(--ng-deep);
 }
+
+/* ---------- Auth pages (log in / sign up) ---------- */
+.auth-title {
+    margin-bottom: 0.35rem;
+    text-align: center;
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.auth-subtitle {
+    margin-bottom: 1.75rem;
+    text-align: center;
+    color: var(--ng-muted);
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.auth-field label,
+.auth-label-row label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ng-deep);
+}
+
+.auth-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+    .auth-label-row a {
+        font-size: 0.85rem;
+    }
+
+.auth-field .form-control {
+    padding: 0.7rem 0.9rem;
+    border-radius: 0.75rem;
+    border: 1.5px solid var(--ng-mint);
+    background: var(--ng-bg);
+}
+
+    .auth-field .form-control:focus {
+        background: #fff;
+    }
+
+.auth-field .validation-message {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+}
+
+.auth-remember .form-check-input {
+    border-color: var(--ng-teal);
+}
+
+.auth-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    margin-top: 0.5rem;
+}
+
+    .auth-actions .btn {
+        border-radius: 0.75rem;
+    }
+
+.auth-back {
+    display: block;
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--ng-muted);
+    text-decoration: none;
+}
+
+    .auth-back:hover {
+        color: var(--ng-deep);
+    }
+
+.auth-card .alert {
+    border-radius: 0.75rem;
+}

@@ -1,8 +1,20 @@
 ﻿@inherits LayoutComponentBase
-@layout NetGames.Web.Components.Layout.PublicLayout
 
-<div class="auth-wrap">
+<div class="auth-page">
     <div class="auth-card">
+        <div class="auth-brand-row">
+            <a class="auth-brand" href="">
+                <span class="brand-mark" aria-hidden="true">NG</span>
+                <span>NetGames</span>
+            </a>
+        </div>
+
         @Body
     </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
 </div>

@@ -1,0 +1,117 @@
+﻿.dash-header p,
+.muted {
+    color: var(--ng-muted);
+}
+
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 1.1rem 1.25rem;
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1rem;
+    box-shadow: 0 4px 12px rgba(36, 107, 99, 0.06);
+}
+
+.stat-value {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--ng-deep);
+    font-variant-numeric: tabular-nums;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ng-muted);
+}
+
+.stat-highlight {
+    background: var(--ng-deep);
+    border-color: var(--ng-deep);
+}
+
+    .stat-highlight .stat-value,
+    .stat-highlight .stat-label {
+        color: #fff;
+    }
+
+.dash-columns {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.panel {
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+}
+
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 1rem;
+}
+
+    .panel-head h2 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+
+    .panel-head a {
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+.mini-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+    gap: 1.25rem 1rem;
+}
+
+.mini-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ng-deep);
+    text-decoration: none;
+}
+
+    .mini-tile ::deep .game-icon {
+        max-width: 6rem;
+    }
+
+    .mini-tile:hover ::deep .game-icon {
+        transform: translateY(-3px);
+        border-color: var(--ng-teal);
+    }
+
+@media (max-width: 992px) {
+    .dash-columns {
+        grid-template-columns: 1fr;
+    }
+}

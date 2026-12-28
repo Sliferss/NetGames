@@ -1,0 +1,83 @@
+﻿.lb-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+    .lb-table th {
+        padding: 0.5rem 0.75rem;
+        border-bottom: 2px solid var(--ng-pale);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-align: left;
+        color: var(--ng-muted);
+    }
+
+    .lb-table td {
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--ng-pale);
+    }
+
+    .lb-table .num {
+        width: 1%;
+        white-space: nowrap;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .lb-table .rank-col {
+        width: 1%;
+        text-align: center;
+    }
+
+    .lb-table tbody tr:hover td {
+        background: var(--ng-bg);
+    }
+
+    .lb-table tr.is-me td {
+        background: var(--ng-pale);
+        font-weight: 600;
+    }
+
+.rank {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 0.55rem;
+    font-weight: 700;
+    color: var(--ng-deep);
+}
+
+.rank-1 {
+    background: var(--ng-deep);
+    color: #fff;
+}
+
+.rank-2 {
+    background: var(--ng-mint);
+}
+
+.rank-3 {
+    background: var(--ng-pale);
+    border: 1.5px solid var(--ng-mint);
+}
+
+.you-badge {
+    margin-left: 0.4rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background: var(--ng-deep);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.lb-empty {
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--ng-muted);
+}

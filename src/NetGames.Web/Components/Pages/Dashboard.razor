@@ -1,7 +1,81 @@
 ﻿@page "/dashboard"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject CurrentPlayer CurrentPlayer
+@inject LeaderboardService Leaderboards
+@inject GameCatalogService Catalog
 
 <PageTitle>Dashboard · NetGames</PageTitle>
 
-<h1>Dashboard</h1>
-<p>Coming in Step 8: your stats, the game library and leaderboards.</p>
+@if (player is null || stats is null)
+{
+    <p>We couldn't load your player profile. Try signing out and back in.</p>
+}
+else
+{
+    <header class="dash-header">
+        <h1>Welcome back, @player.DisplayName</h1>
+        <p>Here's how you're doing across all games.</p>
+    </header>
+
+    <section class="stat-grid" aria-label="Your stats">
+        <div class="stat"><span class="stat-value">@stats.Played</span><span class="stat-label">Played</span></div>
+        <div class="stat"><span class="stat-value">@stats.Wins</span><span class="stat-label">Wins</span></div>
+        <div class="stat"><span class="stat-value">@stats.Draws</span><span class="stat-label">Draws</span></div>
+        <div class="stat"><span class="stat-value">@stats.Losses</span><span class="stat-label">Losses</span></div>
+        <div class="stat stat-highlight"><span class="stat-value">@stats.WinRate.ToString("P0")</span><span class="stat-label">Win rate</span></div>
+    </section>
+
+    <div class="dash-columns">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Games</h2>
+                <a href="games">See all →</a>
+            </div>
+
+            @if (games.Count == 0)
+            {
+                <p class="muted">No games yet. The team is still building them!</p>
+            }
+            else
+            {
+                <ul class="mini-grid">
+                    @foreach (var game in games.Take(6))
+                    {
+                        <li>
+                            <a class="mini-tile" href="games/@game.Slug">
+                                <GameIcon Name="@game.Name" IconUrl="@game.IconUrl" />
+                                <span>@game.Name</span>
+                            </a>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Top players</h2>
+                <a href="leaderboards">Full leaderboards →</a>
+            </div>
+            <LeaderboardTable Entries="topPlayers" CurrentPlayerId="player.Id" Compact="true" />
+        </section>
+    </div>
+}
+
+@code {
+    private PlayerProfile? player;
+    private PlayerStats? stats;
+    private IReadOnlyList<GameSummary> games = [];
+    private IReadOnlyList<LeaderboardEntry> topPlayers = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        player = await CurrentPlayer.GetAsync(); // Creates the profile on first visit
+        if (player is null)
+            return;
+
+        stats = await Leaderboards.GetPlayerStatsAsync(player.Id);
+        games = await Catalog.GetAvailableGamesAsync();
+        topPlayers = await Leaderboards.GetLeaderboardAsync(top: 5);
+    }
+}

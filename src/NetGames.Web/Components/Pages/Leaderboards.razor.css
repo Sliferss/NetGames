@@ -1,0 +1,48 @@
+﻿.intro {
+    color: var(--ng-muted);
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1.25rem 0 1.5rem;
+}
+
+.pill {
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--ng-mint);
+    background: #fff;
+    color: var(--ng-deep);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .pill:hover {
+        background: var(--ng-pale);
+    }
+
+    .pill.active {
+        background: var(--ng-deep);
+        border-color: var(--ng-deep);
+        color: #fff;
+    }
+
+.my-record {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.6rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--ng-pale);
+    color: var(--ng-deep);
+}
+
+.board {
+    padding: 0.5rem 1rem 1rem;
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+    overflow-x: auto;
+}

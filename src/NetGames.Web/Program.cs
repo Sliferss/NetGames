@@ -7,6 +7,7 @@ using NetGames.Infrastructure.Identity;
 using NetGames.Infrastructure.Persistence;
 using NetGames.Web.Components;
 using NetGames.Web.Components.Account;
+using NetGames.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,12 +44,13 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddDefaultTokenProviders();
 
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddScoped<CurrentPlayer>();
 
 // ---------- HTTP pipeline ----------
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
-    await app.Services.InitialiseDatabaseAsync(seedSampleGames: true);
+    await app.Services.InitialiseDatabaseAsync(seedSampleData: true);
 }
 
 if (!app.Environment.IsDevelopment())

@@ -1,0 +1,74 @@
+﻿@page "/leaderboards"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject LeaderboardService Rankings
+@inject GameCatalogService Catalog
+@inject CurrentPlayer CurrentPlayer
+
+<PageTitle>Leaderboards · NetGames</PageTitle>
+
+<h1>Leaderboards</h1>
+<p class="intro">Ranked by wins, then draws, then fewest games played.</p>
+
+<nav class="filters" aria-label="Filter by game">
+    <a class="pill @(selectedGame is null ? "active" : null)"
+       aria-current="@(selectedGame is null ? "page" : null)"
+       href="leaderboards">All games</a>
+
+    @foreach (var game in games)
+    {
+        var isActive = game.Slug == selectedGame?.Slug;
+        <a class="pill @(isActive ? "active" : null)"
+           aria-current="@(isActive ? "page" : null)"
+           href="leaderboards?game=@game.Slug">@game.Name</a>
+    }
+</nav>
+
+@if (gameNotFound)
+{
+    <p>That game doesn't exist. <a href="leaderboards">Show all games</a></p>
+}
+else
+{
+    @if (myStats is not null)
+    {
+        <div class="my-record">
+            Your record @(selectedGame is null ? "overall" : $"in {selectedGame.Name}"):
+            <strong>@myStats.Wins W</strong> · @myStats.Draws D · @myStats.Losses L
+        </div>
+    }
+
+    <div class="board">
+        <LeaderboardTable Entries="entries" CurrentPlayerId="me?.Id" />
+    </div>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "game")]
+    public string? GameSlug { get; set; }
+
+    private IReadOnlyList<GameSummary> games = [];
+    private GameSummary? selectedGame;
+    private IReadOnlyList<LeaderboardEntry> entries = [];
+    private PlayerProfile? me;
+    private PlayerStats? myStats;
+    private bool gameNotFound;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        games = await Catalog.GetAvailableGamesAsync();
+        me = await CurrentPlayer.GetAsync();
+
+        selectedGame = string.IsNullOrWhiteSpace(GameSlug) ? null : await Catalog.GetBySlugAsync(GameSlug);
+        gameNotFound = !string.IsNullOrWhiteSpace(GameSlug) && selectedGame is null;
+
+        if (gameNotFound)
+        {
+            entries = [];
+            myStats = null;
+            return;
+        }
+
+        entries = await Rankings.GetLeaderboardAsync(selectedGame?.Slug, top: 25);
+        myStats = me is null ? null : await Rankings.GetPlayerStatsAsync(me.Id, selectedGame?.Slug);
+    }
+}

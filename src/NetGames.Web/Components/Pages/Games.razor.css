@@ -1,0 +1,63 @@
+﻿.library-header p {
+    color: var(--ng-muted);
+}
+
+.game-grid {
+    list-style: none;
+    margin: 2rem 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+    gap: 2rem 1.5rem;
+}
+
+.game-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem;
+    border-radius: 1.25rem;
+    text-decoration: none;
+    color: var(--ng-deep);
+}
+
+    .game-tile ::deep .game-icon {
+        max-width: 9rem;
+    }
+
+    .game-tile:hover ::deep .game-icon,
+    .game-tile:focus-visible ::deep .game-icon {
+        transform: translateY(-4px);
+        border-color: var(--ng-teal);
+        box-shadow: 0 14px 28px rgba(36, 107, 99, 0.2);
+    }
+
+    .game-tile:focus-visible {
+        outline: 3px solid var(--ng-teal);
+        outline-offset: 4px;
+    }
+
+.game-title {
+    font-weight: 700;
+    text-align: center;
+}
+
+.game-tile:hover .game-title {
+    text-decoration: underline;
+}
+
+.game-players {
+    margin-top: -0.4rem;
+    font-size: 0.8rem;
+    color: var(--ng-muted);
+}
+
+.empty-state {
+    margin-top: 2rem;
+    padding: 3rem;
+    text-align: center;
+    border: 2px dashed var(--ng-mint);
+    border-radius: 1.25rem;
+    color: var(--ng-muted);
+}

@@ -1,0 +1,37 @@
+﻿@page "/games/{Slug}"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject GameCatalogService Catalog
+
+@if (game is null)
+{
+    <PageTitle>Game not found · NetGames</PageTitle>
+    <h1>Game not found</h1>
+    <p>There's no game at this address. <a href="games">Back to the game library</a></p>
+}
+else
+{
+    <PageTitle>@game.Name · NetGames</PageTitle>
+
+    <a class="back-link" href="games">← All games</a>
+
+    <section class="game-hero">
+        <div class="hero-icon">
+            <GameIcon Name="@game.Name" IconUrl="@game.IconUrl" />
+        </div>
+        <div>
+            <h1>@game.Name</h1>
+            <p class="meta">@game.PlayersLabel</p>
+            <p>@game.Description</p>
+            <div class="coming-soon">This game is still being built by the team. Check back soon!</div>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public string Slug { get; set; } = "";
+
+    private GameSummary? game;
+
+    protected override async Task OnParametersSetAsync() =>
+        game = await Catalog.GetBySlugAsync(Slug);
+}

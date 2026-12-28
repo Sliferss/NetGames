@@ -18,5 +18,6 @@ internal sealed class GameConfiguration : IEntityTypeConfiguration<Game>
 
         builder.Property(g => g.Name).IsRequired().HasMaxLength(Game.NameMaxLength);
         builder.Property(g => g.Description).IsRequired().HasMaxLength(Game.DescriptionMaxLength);
+        builder.Property(g => g.IconUrl).HasMaxLength(Game.IconUrlMaxLength);
     }
 }

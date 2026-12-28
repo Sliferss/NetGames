@@ -1,0 +1,21 @@
+﻿@* A rounded-square game logo. Falls back to the game's initials if there's no icon. *@
+<span class="game-icon">
+    @if (!string.IsNullOrWhiteSpace(IconUrl))
+    {
+        <img src="@IconUrl" alt="" />
+    }
+    else
+    {
+        <span class="game-initials">@Initials</span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? IconUrl { get; set; }
+
+    private string Initials => string.Concat(
+        Name.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Take(2)
+            .Select(word => char.ToUpperInvariant(word[0])));
+}

@@ -46,6 +46,10 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 
 // ---------- HTTP pipeline ----------
 var app = builder.Build();
+if (app.Environment.IsDevelopment())
+{
+    await app.Services.InitialiseDatabaseAsync(seedSampleGames: true);
+}
 
 if (!app.Environment.IsDevelopment())
 {

@@ -1,0 +1,39 @@
+﻿@page "/games"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize]
+@inject GameCatalogService Catalog
+
+<PageTitle>Games · NetGames</PageTitle>
+
+<header class="library-header">
+    <h1>Game library</h1>
+    <p>Pick a game to play. New games appear here as the team builds them.</p>
+</header>
+
+@if (games.Count == 0)
+{
+    <div class="empty-state">
+        <p>No games yet. The dev team is still building them!</p>
+    </div>
+}
+else
+{
+    <ul class="game-grid">
+        @foreach (var game in games)
+        {
+            <li>
+                <a class="game-tile" href="games/@game.Slug">
+                    <GameIcon Name="@game.Name" IconUrl="@game.IconUrl" />
+                    <span class="game-title">@game.Name</span>
+                    <span class="game-players">@game.PlayersLabel</span>
+                </a>
+            </li>
+        }
+    </ul>
+}
+
+@code {
+    private IReadOnlyList<GameSummary> games = [];
+
+    protected override async Task OnInitializedAsync() =>
+        games = await Catalog.GetAvailableGamesAsync();
+}

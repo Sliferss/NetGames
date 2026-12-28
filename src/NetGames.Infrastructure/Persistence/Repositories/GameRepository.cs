@@ -15,6 +15,8 @@ internal sealed class GameRepository(AppDbContext db) : IGameRepository
                       .Where(g => g.IsEnabled)
                       .OrderBy(g => g.Name)
                       .ToListAsync(ct);
+    public async Task<IReadOnlyList<Game>> GetAllAsync(CancellationToken ct = default) =>
+        await db.Games.ToListAsync(ct);
 
     public void Add(Game game) => db.Games.Add(game);
 }

@@ -8,6 +8,8 @@ using NetGames.Infrastructure.Persistence;
 using NetGames.Web.Components;
 using NetGames.Web.Components.Account;
 using NetGames.Web.Services;
+using NetGames.Games.Abstractions;
+using NetGames.Games.GuessTheNumber;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,15 +45,25 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
+// Re-check the login cookie against the database on every request.
+// A cookie for an account that no longer exists (e.g. after resetting the local database)
+// signs the user out instead of causing errors.
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.Zero);
+
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 builder.Services.AddScoped<CurrentPlayer>();
+// ---------- Games: one line per installed game ----------
+builder.Services.AddGame<GuessTheNumberModule>();
 
 // ---------- HTTP pipeline ----------
 var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
-    await app.Services.InitialiseDatabaseAsync(seedSampleData: true);
+    await app.Services.InitialiseDatabaseAsync();
 }
+
+await app.Services.SyncGameCatalogAsync();
 
 if (!app.Environment.IsDevelopment())
 {

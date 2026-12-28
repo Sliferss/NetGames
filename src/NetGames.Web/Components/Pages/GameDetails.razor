@@ -1,6 +1,8 @@
 ﻿@page "/games/{Slug}"
 @attribute [Microsoft.AspNetCore.Authorization.Authorize]
 @inject GameCatalogService Catalog
+@inject CurrentPlayer CurrentPlayer
+@inject IEnumerable<IGameModule> InstalledGames
 
 @if (game is null)
 {
@@ -22,16 +24,35 @@ else
             <h1>@game.Name</h1>
             <p class="meta">@game.PlayersLabel</p>
             <p>@game.Description</p>
-            <div class="coming-soon">This game is still being built by the team. Check back soon!</div>
+            @if (!isInstalled)
+            {
+                <div class="coming-soon">This game is still being built by the team. Check back soon!</div>
+            }
         </div>
     </section>
+
+    @if (isInstalled && player is not null)
+    {
+        <section class="game-stage">
+            @* Interactive: the game runs live on the server. No prerendering, so the game starts exactly once. *@
+            <GameHost Slug="@game.Slug" PlayerId="@player.Id" PlayerName="@player.DisplayName"
+                      @rendermode="@(new InteractiveServerRenderMode(prerender: false))" />
+        </section>
+    }
 }
 
 @code {
     [Parameter] public string Slug { get; set; } = "";
 
     private GameSummary? game;
+    private PlayerProfile? player;
+    private bool isInstalled;
 
-    protected override async Task OnParametersSetAsync() =>
+    protected override async Task OnParametersSetAsync()
+    {
         game = await Catalog.GetBySlugAsync(Slug);
+        player = await CurrentPlayer.GetAsync();
+        isInstalled = game is not null &&
+                      InstalledGames.Any(m => string.Equals(m.Slug, game.Slug, StringComparison.OrdinalIgnoreCase));
+    }
 }

@@ -1,0 +1,31 @@
+﻿@* Finds the installed game by slug and renders it, giving it a Session for this player. *@
+@inject IEnumerable<IGameModule> InstalledGames
+@inject IServiceScopeFactory ScopeFactory
+
+@if (module is null)
+{
+    <p>This game isn't installed.</p>
+}
+else
+{
+    <DynamicComponent Type="module.ComponentType" Parameters="parameters" />
+}
+
+@code {
+    [Parameter, EditorRequired] public string Slug { get; set; } = "";
+    [Parameter, EditorRequired] public Guid PlayerId { get; set; }
+    [Parameter, EditorRequired] public string PlayerName { get; set; } = "";
+
+    private IGameModule? module;
+    private Dictionary<string, object>? parameters;
+
+    protected override void OnParametersSet()
+    {
+        module = InstalledGames.FirstOrDefault(m => string.Equals(m.Slug, Slug, StringComparison.OrdinalIgnoreCase));
+        if (module is null)
+            return;
+
+        var session = new GameSession(module.Slug, new GamePlayer(PlayerId, PlayerName), ScopeFactory);
+        parameters = new() { [nameof(GameComponentBase.Session)] = session };
+    }
+}

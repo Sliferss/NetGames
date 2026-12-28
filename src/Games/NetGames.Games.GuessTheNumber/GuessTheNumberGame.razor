@@ -1,0 +1,112 @@
+﻿@inherits GameComponentBase
+
+<div class="gtn">
+    @if (round is null)
+    {
+        <h2>Ready, @Me.DisplayName?</h2>
+        <p class="muted">
+            I'm thinking of a number between @GuessTheNumberRound.Min and @GuessTheNumberRound.Max.
+            You have @GuessTheNumberRound.MaxGuesses guesses.
+        </p>
+        <button class="btn btn-primary btn-lg" @onclick="StartAsync" disabled="@busy">Start game</button>
+    }
+    else
+    {
+        <p class="status">Guesses left: <strong>@round.GuessesLeft</strong></p>
+
+        @if (!round.IsOver)
+        {
+            <form class="guess-form" @onsubmit="Guess" @onsubmit:preventDefault>
+                <input type="number" min="@GuessTheNumberRound.Min" max="@GuessTheNumberRound.Max"
+                       class="form-control" aria-label="Your guess" @bind="currentGuess" />
+                <button type="submit" class="btn btn-primary">Guess</button>
+            </form>
+
+            @if (error is not null)
+            {
+                <p class="error">@error</p>
+            }
+        }
+        else
+        {
+            <div class="result @(round.IsWon ? "won" : "lost")">
+                @if (round.IsWon)
+                {
+                    <h3>You got it! 🎉</h3>
+                    <p>The number was @round.RevealedNumber. That's a win on the leaderboard.</p>
+                }
+                else
+                {
+                    <h3>Out of guesses</h3>
+                    <p>The number was @round.RevealedNumber. Better luck next time!</p>
+                }
+                <button class="btn btn-primary" @onclick="StartAsync" disabled="@busy">Play again</button>
+            </div>
+        }
+
+        <ol class="history">
+            @foreach (var attempt in round.History)
+            {
+                <li class="@attempt.Feedback.ToString().ToLowerInvariant()">
+                    <span class="num">@attempt.Number</span>
+                    <span>@Describe(attempt.Feedback)</span>
+                </li>
+            }
+        </ol>
+    }
+</div>
+
+@code {
+    private GuessTheNumberRound? round;
+    private Guid matchId;
+    private int? currentGuess;
+    private string? error;
+    private bool busy;
+
+    private async Task StartAsync()
+    {
+        busy = true;
+        try
+        {
+            matchId = await Session.StartMatchAsync(); // A solo match for the signed-in player
+            round = new GuessTheNumberRound();
+            currentGuess = null;
+            error = null;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private async Task Guess()
+    {
+        if (round is null || round.IsOver)
+            return;
+
+        if (currentGuess is not int guess || guess < GuessTheNumberRound.Min || guess > GuessTheNumberRound.Max)
+        {
+            error = $"Enter a whole number from {GuessTheNumberRound.Min} to {GuessTheNumberRound.Max}.";
+            return;
+        }
+
+        error = null;
+        round.Guess(guess);
+        currentGuess = null;
+
+        if (round.IsOver)
+        {
+            var outcome = round.IsWon ? GameOutcome.Win : GameOutcome.Loss;
+
+            // Report the result to the platform; it appears on the leaderboards
+            await Session.CompleteMatchAsync(matchId, [new GameResult(Me.Id, outcome, Score: round.GuessesLeft)]);
+        }
+    }
+
+    private static string Describe(GuessFeedback feedback) => feedback switch
+    {
+        GuessFeedback.TooLow => "Too low ↑",
+        GuessFeedback.TooHigh => "Too high ↓",
+        _ => "Correct! ✓"
+    };
+}

@@ -32,3 +32,10 @@
     color: var(--ng-deep);
     font-weight: 600;
 }
+.game-stage {
+    margin-top: 2rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+}

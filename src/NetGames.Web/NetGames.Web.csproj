@@ -3,6 +3,8 @@
   <ItemGroup>
     <ProjectReference Include="..\NetGames.Application\NetGames.Application.csproj" />
     <ProjectReference Include="..\NetGames.Infrastructure\NetGames.Infrastructure.csproj" />
+    <ProjectReference Include="..\Games\NetGames.Games.Abstractions\NetGames.Games.Abstractions.csproj" />
+    <ProjectReference Include="..\Games\NetGames.Games.GuessTheNumber\NetGames.Games.GuessTheNumber.csproj" />
   </ItemGroup>
 
   <ItemGroup>

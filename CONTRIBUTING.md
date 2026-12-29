@@ -4,40 +4,7 @@ Thanks for helping build NetGames! This guide covers how we work together and th
 
 ---
 
-## 1. Workflow
-
-We never commit straight to `main`. Every change goes through a **branch** and a **pull request (PR)**.
-
-### Using GitHub Desktop
-
-1. Make sure you're on `main` and click **Fetch origin / Pull origin** to get the latest code.
-2. **Current Branch → New Branch**, then name it using the conventions below.
-3. Make your changes and commit them in small, logical pieces.
-4. **Publish branch**, then **Create Pull Request**.
-5. Wait for the **CI / Build** check to go green ✅ and for a teammate's review.
-6. Merge, then delete the branch.
-
-### Branch names
-
-| Type | Pattern | Example |
-|---|---|---|
-| New game | `game/<slug>` | `game/connect-four` |
-| Feature | `feature/<short-description>` | `feature/player-rename` |
-| Bug fix | `fix/<short-description>` | `fix/leaderboard-ties` |
-| Docs / tidy-up | `chore/<short-description>` | `chore/update-readme` |
-
-### Commit messages
-
-Write the **what** in the present tense, briefly:
-
-```
-Add Connect Four game module
-Fix leaderboard ordering when wins are tied
-```
-
----
-
-## 2. Architecture rules
+## 1. Architecture rules
 
 The solution uses the **onion architecture**. These rules are enforced by project references, so breaking them usually means a compile error, which is intentional.
 
@@ -51,7 +18,7 @@ The solution uses the **onion architecture**. These rules are enforced by projec
 
 ---
 
-## 3. Coding conventions
+## 2. Coding conventions
 
 ### General C#
 
@@ -95,7 +62,7 @@ The solution uses the **onion architecture**. These rules are enforced by projec
 
 ---
 
-## 4. NuGet packages
+## 3. NuGet packages
 
 We use **central package management**: versions live only in `Directory.Packages.props`.
 
@@ -108,7 +75,7 @@ We use **central package management**: versions live only in `Directory.Packages
 
 ---
 
-## 5. Database changes
+## 4. Database changes
 
 1. Change the **Domain** entity (and its constants, such as max lengths).
 2. Update the matching **configuration** in `Infrastructure/Persistence/Configurations`.
@@ -126,7 +93,7 @@ Rules:
 
 ---
 
-## 6. Known gotchas
+## 5. Known gotchas
 
 | Symptom | Cause and fix |
 |---|---|
@@ -136,7 +103,7 @@ Rules:
 
 ---
 
-## 7. Pull request checklist
+## 6. Pull request checklist
 
 Before you ask for review:
 

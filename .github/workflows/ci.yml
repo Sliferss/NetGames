@@ -1,0 +1,37 @@
+# Continuous Integration: builds the whole solution on every push to main and every pull request.
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:        # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: read            # this workflow only needs to read the code, nothing more
+
+concurrency:                # if you push again quickly, cancel the older run for that branch
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest  # a fresh Linux machine for every run
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v7
+
+      - name: Install the .NET SDK from global.json
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json   # same SDK version everyone uses locally
+
+      - name: Restore NuGet packages
+        run: dotnet restore NetGames.slnx
+
+      - name: Build (Release)
+        run: dotnet build NetGames.slnx --configuration Release --no-restore

@@ -1,0 +1,30 @@
+.who {
+    --tone: #246B63;
+    --tint: #E8F5F1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25em;
+    padding: 0.02em 0.45em 0.02em 0.3em;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--tone);
+    font-weight: 700;
+    white-space: nowrap;
+    vertical-align: baseline;
+    line-height: 1.35;
+}
+
+.ico {
+    display: inline-block;
+    width: 0.95em;
+    height: 0.95em;
+    flex-shrink: 0;
+}
+
+/* Text colours all pass 4.5:1 on their tint */
+.duke { --tone: #5E3590; --tint: #F1EBF8; }
+.assassin { --tone: #2F2F3A; --tint: #ECECF0; }
+.captain { --tone: #1A5496; --tint: #E7F0FA; }
+.ambassador { --tone: #256B42; --tint: #E6F3EB; }
+.contessa { --tone: #A21F36; --tint: #FBEAED; }
+.inquisitor { --tone: #7A5500; --tint: #FBF3DC; }

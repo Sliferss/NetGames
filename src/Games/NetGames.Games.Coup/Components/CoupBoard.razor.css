@@ -1,0 +1,284 @@
+/* The board fills the height CoupGame gives it: the players row and bar keep their size,
+   the middle takes whatever is left, and the prompt and log scroll inside themselves if they must. */
+.board {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.5rem, 1.2vh, 1rem);
+    color: #1E2F2C;
+}
+
+.bar, .confirm, .players-row { flex-shrink: 0; }
+
+.loading { color: var(--ng-muted, #55706B); text-align: center; padding: 3rem 0; }
+
+/* ---------- top bar ---------- */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.bar-title { display: flex; align-items: baseline; gap: 1rem; }
+.bar-title h2 { margin: 0; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--ng-deep, #246B63); }
+.court { color: var(--ng-muted, #55706B); font-size: 0.95rem; }
+.bar-buttons { display: flex; gap: 0.5rem; }
+
+.confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: #FBEDEF;
+    border: 2px solid #B3263E;
+    border-radius: 14px;
+    padding: 0.9rem 1.2rem;
+}
+.confirm p { margin: 0; }
+
+/* ---------- players (one row, in turn order) ---------- */
+/* Always one row: up to six equal columns. Only very narrow screens wrap. */
+.players-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: clamp(0.4rem, 1vw, 0.75rem);
+    font-size: clamp(0.78rem, 1.7vh, 1rem); /* the seat's cards are in em, so they shrink on short screens */
+}
+
+.seat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: #FBFDFC;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 16px;
+    padding: clamp(0.4rem, 1vh, 0.7rem) clamp(0.5rem, 0.8vw, 0.8rem);
+    min-width: 0;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.seat.mine { background: var(--ng-pale, #D5EDE7); }
+
+@media (max-width: 700px) {
+    .players-row { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+}
+
+.seat.turn { border-color: var(--ng-teal, #378F83); box-shadow: 0 0 0 3px var(--ng-pale, #D5EDE7); }
+.seat.thinking .seat-tag { color: var(--ng-deep, #246B63); }
+.seat.out { opacity: 0.55; background: #F1F4F3; }
+.seat.winner { border-color: #D9A93A; box-shadow: 0 0 0 3px #F3D98B; opacity: 1; }
+
+.seat-head { display: flex; align-items: center; gap: 0.5rem; min-width: 0; }
+.seat-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat-coins { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 1.05rem; margin-left: auto; flex-shrink: 0; }
+.you-badge {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: var(--ng-deep, #246B63);
+    color: #FFFFFF;
+}
+.my-cards { color: var(--ng-deep, #246B63); }
+.seat-cards { display: flex; gap: 0.35em; min-height: 4.5em; }
+.seat-tag { font-size: 0.85rem; font-weight: 700; color: var(--ng-muted, #55706B); min-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--ng-deep, #246B63);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+/* ---------- middle ---------- */
+.middle {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+@media (max-width: 900px) {
+    .middle { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) 7rem; }
+}
+
+.prompt {
+    background: #FBFDFC;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 18px;
+    padding: clamp(0.7rem, 1.8vh, 1.2rem) clamp(0.9rem, 1.6vw, 1.4rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.4rem, 1.2vh, 0.75rem);
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.prompt h3 { margin: 0; color: var(--ng-deep, #246B63); font-size: 1.3rem; font-weight: 700; }
+.prompt p { margin: 0; }
+.last {
+    font-size: 0.9rem;
+    color: var(--ng-muted, #55706B);
+    background: #E8F5F1;
+    border-radius: 10px;
+    padding: 0.45rem 0.8rem;
+}
+.prompt h3 .hint { font-size: 0.9rem; font-weight: 400; color: var(--ng-muted, #55706B); }
+.waiting { color: var(--ng-muted, #55706B); font-style: italic; }
+.must { color: #9C1F35; font-weight: 700; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.25rem; }
+
+.claim { display: flex; gap: 1.25rem; align-items: center; }
+.claim-card { font-size: clamp(0.55rem, 1.4vh, 1rem); flex-shrink: 0; }
+.claim > div { display: flex; flex-direction: column; gap: 0.6rem; }
+
+/* Action buttons: compact rows (icon on the left), so all seven fit in two or three rows */
+.actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr));
+    gap: 0.5rem;
+}
+
+.action {
+    --tone: var(--ng-deep, #246B63);
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-align: left;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 12px;
+    background: #FFFFFF;
+    padding: clamp(0.3rem, 0.9vh, 0.5rem) 0.6rem;
+    color: #1E2F2C;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.action:hover:not(:disabled), .action:focus-visible {
+    border-color: var(--tone);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(20, 40, 36, 0.12);
+    outline: none;
+}
+
+.action:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.action-icon {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: clamp(1.9rem, 4vh, 2.3rem);
+    height: clamp(1.9rem, 4vh, 2.3rem);
+    padding: 0.3rem;
+    border-radius: 9px;
+    background: var(--tone);
+    color: #FFFDF8;
+    font-size: 1.35rem;
+}
+
+.action.general .action-icon { background: #FBF3DC; }
+.action-body { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+.action-name { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.5rem; font-weight: 700; color: var(--tone); }
+.action-text { font-size: 0.82rem; line-height: 1.3; }
+.action-foot { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ng-muted, #55706B); }
+
+.duke { --tone: #6B3FA0; }
+.assassin { --tone: #2F2F3A; }
+.captain { --tone: #1F5FA8; }
+.ambassador { --tone: #2E7D4F; }
+.contessa { --tone: #B3263E; }
+.inquisitor { --tone: #8A6100; }
+
+/* Target picker */
+.targets { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.target {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 999px;
+    background: #FFFFFF;
+    padding: 0.35rem 1rem 0.35rem 0.35rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.target:hover:not(:disabled), .target:focus-visible { border-color: var(--ng-teal, #378F83); outline: none; }
+.target-meta { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 400; color: var(--ng-muted, #55706B); font-size: 0.85rem; }
+
+/* Exchange choices */
+.choices { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 0.4rem 0; font-size: clamp(0.6rem, 1.5vh, 1rem); }
+
+/* Result */
+.result { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.6rem; padding: 1rem 0; }
+.result-icon { width: 4.5rem; height: 4.5rem; color: var(--ng-muted, #55706B); }
+.result.won .result-icon { color: #D9A93A; }
+.result h3 { font-size: 1.8rem; }
+
+.spectator {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: auto;
+    background: #F1F4F3;
+    border-radius: 12px;
+    padding: 0.7rem 1rem;
+}
+
+/* Log */
+.log {
+    background: #1C2B29;
+    color: #E3F1ED;
+    border-radius: 18px;
+    padding: 1rem 1.1rem;
+    min-height: 0;
+    overflow-y: auto;
+}
+.log h3 { margin: 0 0 0.5rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: #A8DCD2; }
+.log ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.log li { font-size: 0.86rem; line-height: 1.35; padding-bottom: 0.45rem; border-bottom: 1px solid rgba(168, 220, 210, 0.15); }
+.log li:first-child { color: #FFFFFF; font-weight: 700; }
+
+/* ---------- buttons ---------- */
+.coup-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 2px solid var(--ng-deep, #246B63);
+    background: transparent;
+    color: var(--ng-deep, #246B63);
+    border-radius: 999px;
+    padding: 0.55rem 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.coup-btn:hover:not(:disabled), .coup-btn:focus-visible { background: #E8F5F1; outline: none; }
+.coup-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.coup-btn.small { padding: 0.35rem 0.95rem; font-size: 0.9rem; }
+.coup-btn.primary { background: var(--ng-deep, #246B63); color: #FFFFFF; }
+.coup-btn.primary:hover:not(:disabled) { background: #1B524C; }
+.coup-btn.danger { border-color: #B3263E; color: #9C1F35; }
+.coup-btn.danger:hover:not(:disabled) { background: #FBEDEF; }
+.coup-btn.danger-solid { background: #B3263E; border-color: #B3263E; color: #FFFFFF; }
+.coup-btn.danger-solid:hover:not(:disabled) { background: #9C1F35; }
+
+.coup-btn.block { border-color: var(--tone); background: var(--tone); color: #FFFFFF; }
+.coup-btn.block:hover:not(:disabled) { filter: brightness(1.1); background: var(--tone); }
+.mini-icon { display: inline-block; width: 1.3rem; height: 1.3rem; }
+
+/* ---------- short windows (laptops) ---------- */
+@media (max-height: 800px) {
+    .last { display: none; }  /* the newest line is already at the top of the log */
+    .actions { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+    .action-text { font-size: 0.76rem; }
+}

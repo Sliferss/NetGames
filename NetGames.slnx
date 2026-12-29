@@ -7,6 +7,8 @@
   </Folder>
   <Folder Name="/src/Games/">
     <Project Path="src/Games/NetGames.Games.Abstractions/NetGames.Games.Abstractions.csproj" />
+    <Project Path="src/Games/NetGames.Games.Coup/NetGames.Games.Coup.csproj" />
     <Project Path="src/Games/NetGames.Games.GuessTheNumber/NetGames.Games.GuessTheNumber.csproj" />
+    <Project Path="src/Games/NetGames.Games.TicTacToe/NetGames.Games.TicTacToe.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,537 @@
+@* The game table once the host has started: every player in one row (in turn order, you included),
+   then the decision and the game log. It renders from a CoupView snapshot, which only ever contains
+   your own face-down cards. *@
+
+@if (view is null || meView is null)
+{
+    <p class="loading">Dealing the cards…</p>
+}
+else
+{
+    <div class="board">
+        <header class="bar">
+            <div class="bar-title">
+                @* The page bar above already shows the game's name and icon *@
+                <span class="court">Court deck: @view.CourtCount cards</span>
+            </div>
+            <div class="bar-buttons">
+                <button type="button" class="coup-btn small" @onclick="OnShowRules">How to play</button>
+                @if (view.Phase != CoupPhase.Finished)
+                {
+                    <button type="button" class="coup-btn small danger" @onclick="AskToLeaveAsync">Leave game</button>
+                }
+            </div>
+        </header>
+
+        @if (confirmLeave)
+        {
+            <div class="confirm" role="alertdialog" aria-label="Leave the game?">
+                <p><strong>Leave the game?</strong> You'll give up your cards and it counts as a loss.</p>
+                <div class="buttons">
+                    <button type="button" class="coup-btn danger-solid" @onclick="LeaveAsync" disabled="@busy">Leave game</button>
+                    <button type="button" class="coup-btn" @onclick="() => confirmLeave = false">Stay</button>
+                </div>
+            </div>
+        }
+
+        <section class="players-row" aria-label="Players, in turn order">
+            @foreach (var player in view.Players)
+            {
+                var isMe = player.Id == Me.Id;
+                <div class="seat @SeatClass(player) @(isMe ? "mine" : "")">
+                    <div class="seat-head">
+                        <span class="avatar">@Initial(player.Name)</span>
+                        <span class="seat-name">@player.Name</span>
+                        @if (isMe)
+                        {
+                            <span class="you-badge">You</span>
+                        }
+                        <span class="seat-coins" title="Coins"><CoinIcon /> <strong>@player.Coins</strong></span>
+                    </div>
+                    <div class="seat-cards">
+                        @if (isMe)
+                        {
+                            @* Only you can see your face-down cards *@
+                            foreach (var card in view.MyCards)
+                            {
+                                <CoupCard Size="sm" Character="card" />
+                            }
+                        }
+                        else
+                        {
+                            for (var i = 0; i < player.HiddenCount; i++)
+                            {
+                                <CoupCard Size="sm" />
+                            }
+                        }
+                        @foreach (var lost in player.Revealed)
+                        {
+                            <CoupCard Size="sm" Character="lost" Revealed="true" />
+                        }
+                    </div>
+                    <div class="seat-tag">
+                        @if (isMe && view.MyCards.Count > 0)
+                        {
+                            <span class="my-cards">@string.Join(" · ", view.MyCards)</span>
+                        }
+                        else
+                        {
+                            <text>@SeatTag(player)</text>
+                        }
+                    </div>
+                </div>
+            }
+        </section>
+
+        <div class="middle">
+            <section class="prompt" aria-live="polite">
+                @Prompt
+            </section>
+
+            <aside class="log" aria-label="Game log">
+                <h3>Game log</h3>
+                <ol>
+                    @foreach (var entry in view.Log.Reverse().Take(40))
+                    {
+                        <li>@entry</li>
+                    }
+                </ol>
+            </aside>
+        </div>
+
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public CoupTable Table { get; set; } = default!;
+    [Parameter, EditorRequired] public GamePlayer Me { get; set; } = default!;
+    [Parameter, EditorRequired] public IGameSession Session { get; set; } = default!;
+
+    /// <summary>Called when the player goes back to the lobby (after leaving, or once the game is over).</summary>
+    [Parameter] public EventCallback OnExit { get; set; }
+
+    [Parameter] public EventCallback OnShowRules { get; set; }
+
+    private CoupView? view;
+    private CoupPlayerView? meView;
+    private string? lastKey;
+    private CoupAction? pendingAction;
+    private readonly HashSet<int> keep = [];
+    private bool busy;
+    private bool confirmLeave;
+
+    protected override void OnParametersSet() => Refresh();
+
+    /// <summary>Takes a fresh snapshot. If the game has moved on, clears any half-made choice.</summary>
+    private void Refresh()
+    {
+        view = Table.ViewFor(Me.Id);
+        meView = view?.Player(Me.Id);
+
+        var key = view is null ? null : $"{view.Phase}|{view.CurrentPlayerId}|{view.Log.Count}";
+        if (key != lastKey)
+        {
+            lastKey = key;
+            pendingAction = null;
+            keep.Clear();
+        }
+    }
+
+    private bool MyTurn => view is { Phase: CoupPhase.ChooseAction } && view.CurrentPlayerId == Me.Id;
+    private bool WaitingOnMe => view?.IsWaitingOn(Me.Id) == true;
+    private bool MustLoseCard => view is { Phase: CoupPhase.LoseInfluence } && view.LoserId == Me.Id;
+
+    // ------------------------------------------------------------------ the middle panel
+
+    private RenderFragment Prompt => __builder =>
+    {
+        var v = view!;
+        var last = v.Log.Count > 0 ? v.Log[^1] : null;
+
+        // Show what just happened, unless the heading below already says it.
+        if (last is not null && v.Phase is CoupPhase.ChooseAction or CoupPhase.LoseInfluence or CoupPhase.Exchange)
+        {
+            <p class="last">@last</p>
+        }
+
+        switch (v.Phase)
+        {
+            case CoupPhase.ChooseAction when MyTurn:
+                <h3>Your turn <span class="hint">· choose an action. Character actions are claims, so you can bluff.</span></h3>
+                if (meView!.Coins >= CoupRules.MustCoupAt)
+                {
+                    <p class="must">You have @meView.Coins coins, so you must launch a Coup.</p>
+                }
+
+                if (pendingAction is { } chosen)
+                {
+                    <p>Choose who to target with <strong>@CoupRules.Name(chosen)</strong>:</p>
+                    <div class="targets">
+                        @foreach (var target in Targets(chosen))
+                        {
+                            <button type="button" class="target" disabled="@busy" @onclick="() => ChooseTargetAsync(target.Id)">
+                                <span class="avatar">@Initial(target.Name)</span>
+                                <span>@target.Name</span>
+                                <span class="target-meta"><CoinIcon /> @target.Coins · @target.HiddenCount @(target.HiddenCount == 1 ? "card" : "cards")</span>
+                            </button>
+                        }
+                    </div>
+                    <button type="button" class="coup-btn small" @onclick="() => pendingAction = null">Cancel</button>
+                }
+                else
+                {
+                    <div class="actions">
+                        @foreach (var action in CoupRules.ActionsFor(v.InPlay))
+                        {
+                            var claim = CoupRules.RequiredCharacter(action);
+                            <button type="button" class="action @(claim is { } c ? CharacterInfo.CssClass(c) : "general")"
+                                    disabled="@(busy || !CanChoose(action))" @onclick="() => ChooseActionAsync(action)">
+                                <span class="action-icon">
+                                    @if (claim is { } character)
+                                    {
+                                        <CharacterIcon Character="character" />
+                                    }
+                                    else
+                                    {
+                                        <CoinIcon />
+                                    }
+                                </span>
+                                <span class="action-body">
+                                    <span class="action-name">
+                                        @CoupRules.Name(action)
+                                        <span class="action-foot">
+                                            @(claim is { } who ? $"Claim {who}" : CoupRules.Cost(action) > 0 ? $"Costs {CoupRules.Cost(action)}" : "Anyone")
+                                        </span>
+                                    </span>
+                                    <span class="action-text">@CoupRules.ShortText(action)</span>
+                                </span>
+                            </button>
+                        }
+                    </div>
+                }
+                break;
+
+            case CoupPhase.ChooseAction:
+                <h3>@Possessive(v.CurrentPlayerId) turn</h3>
+                <p class="waiting">Waiting for @v.Current.Name to choose an action…</p>
+                break;
+
+            case CoupPhase.ChallengeAction:
+                <div class="claim">
+                    <span class="claim-card"><CoupCard Size="md" Character="CoupRules.RequiredCharacter(v.Action!.Value)" /></span>
+                    <div>
+                        <h3>@ActionSentence(v)</h3>
+                        @if (WaitingOnMe)
+                        {
+                            <p>Do you believe them?</p>
+                            <div class="buttons">
+                                <button type="button" class="coup-btn danger-solid" disabled="@busy" @onclick="ChallengeAsync">Challenge</button>
+                                <button type="button" class="coup-btn primary" disabled="@busy" @onclick="PassAsync">Allow</button>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="waiting">@WaitingText(v)</p>
+                        }
+                    </div>
+                </div>
+                break;
+
+            case CoupPhase.Block:
+                <h3>@BlockQuestion(v)</h3>
+                if (WaitingOnMe)
+                {
+                    <div class="buttons">
+                        @foreach (var blocker in v.AvailableBlocks)
+                        {
+                            <button type="button" class="coup-btn block @CharacterInfo.CssClass(blocker)" disabled="@busy" @onclick="() => BlockAsync(blocker)">
+                                <span class="mini-icon"><CharacterIcon Character="blocker" /></span> Block with the @blocker
+                            </button>
+                        }
+                        <button type="button" class="coup-btn primary" disabled="@busy" @onclick="PassAsync">
+                            @(v.Action == CoupAction.ForeignAid ? "Allow" : "Don't block")
+                        </button>
+                    </div>
+                }
+                else
+                {
+                    <p class="waiting">@WaitingText(v)</p>
+                }
+                break;
+
+            case CoupPhase.ChallengeBlock:
+                <div class="claim">
+                    <span class="claim-card"><CoupCard Size="md" Character="v.BlockClaim" /></span>
+                    <div>
+                        <h3>@Subject(v.BlockerId) @Verb(v.BlockerId, "claim", "claims") the @v.BlockClaim to block @CoupRules.Name(v.Action!.Value).</h3>
+                        @if (WaitingOnMe)
+                        {
+                            <p>Do you believe them?</p>
+                            <div class="buttons">
+                                <button type="button" class="coup-btn danger-solid" disabled="@busy" @onclick="ChallengeAsync">Challenge</button>
+                                <button type="button" class="coup-btn primary" disabled="@busy" @onclick="PassAsync">
+                                    @(v.CurrentPlayerId == Me.Id ? "Accept the block" : "Allow")
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="waiting">@WaitingText(v)</p>
+                        }
+                    </div>
+                </div>
+                break;
+
+            case CoupPhase.LoseInfluence when MustLoseCard:
+                <h3 class="must">You lose an influence</h3>
+                <p>Choose a card to turn face up. You keep the other one.</p>
+                <div class="choices">
+                    @for (var i = 0; i < v.MyCards.Count; i++)
+                    {
+                        var index = i;
+                        <CoupCard Size="md" Character="v.MyCards[index]" Disabled="busy" OnClick="() => LoseAsync(index)" />
+                    }
+                </div>
+                break;
+
+            case CoupPhase.LoseInfluence:
+                <h3>@Subject(v.LoserId) @Verb(v.LoserId, "lose", "loses") an influence</h3>
+                <p class="waiting">Waiting for @v.Player(v.LoserId)?.Name to choose a card to reveal…</p>
+                break;
+
+            case CoupPhase.Exchange when v.ExchangeChoices is { } choices:
+                var needed = v.MyCards.Count;
+                <h3>Exchange with the Court</h3>
+                <p>Choose <strong>@needed</strong> @(needed == 1 ? "card" : "cards") to keep. The rest go back into the Court.</p>
+                <div class="choices">
+                    @for (var i = 0; i < choices.Count; i++)
+                    {
+                        var index = i;
+                        <CoupCard Size="md" Character="choices[index]" Selected="keep.Contains(index)" Disabled="busy"
+                                  OnClick="() => ToggleKeep(index, needed)" />
+                    }
+                </div>
+                <button type="button" class="coup-btn primary" disabled="@(busy || keep.Count != needed)" @onclick="ConfirmExchangeAsync">
+                    Keep @keep.Count of @needed
+                </button>
+                break;
+
+            case CoupPhase.Exchange:
+                <h3>@Possessive(v.CurrentPlayerId) exchange</h3>
+                <p class="waiting">@v.Current.Name is choosing cards from the Court…</p>
+                break;
+
+            case CoupPhase.ShowCard when v.TargetId == Me.Id:
+                <h3>@v.Current.Name is examining you</h3>
+                <p>Choose which card to show. Only @v.Current.Name will see it, and they may make you swap it.</p>
+                <div class="choices">
+                    @for (var i = 0; i < v.MyCards.Count; i++)
+                    {
+                        var index = i;
+                        <CoupCard Size="md" Character="v.MyCards[index]" Disabled="busy" OnClick="() => ShowCardAsync(index)" />
+                    }
+                </div>
+                break;
+
+            case CoupPhase.ShowCard:
+                <h3>@Possessive(v.CurrentPlayerId) examination</h3>
+                <p class="waiting">Waiting for @v.Player(v.TargetId)?.Name to show a card to @Object(v.CurrentPlayerId)…</p>
+                break;
+
+            case CoupPhase.ExamineDecision when v.CurrentPlayerId == Me.Id && v.ExaminedCard is { } seen:
+                <div class="claim">
+                    <span class="claim-card"><CoupCard Size="md" Character="seen" /></span>
+                    <div>
+                        <h3>@v.Player(v.TargetId)?.Name shows you their @seen</h3>
+                        <p>Only you can see it. Make them shuffle it into the Court and draw a new card, or let them keep it?</p>
+                        <div class="buttons">
+                            <button type="button" class="coup-btn danger-solid" disabled="@busy" @onclick="() => DecideExamineAsync(true)">Make them swap it</button>
+                            <button type="button" class="coup-btn primary" disabled="@busy" @onclick="() => DecideExamineAsync(false)">Let them keep it</button>
+                        </div>
+                    </div>
+                </div>
+                break;
+
+            case CoupPhase.ExamineDecision:
+                var shown = v.MyShownCardIndex is { } shownAt && shownAt < v.MyCards.Count ? v.MyCards[shownAt] : (Character?)null;
+                <h3>@Possessive(v.CurrentPlayerId) examination</h3>
+                <p class="waiting">
+                    @(shown is { } mine
+                        ? $"{v.Current.Name} is looking at your {mine}, deciding whether you must swap it…"
+                        : $"{v.Current.Name} is looking at one of {v.Player(v.TargetId)?.Name}'s cards…")
+                </p>
+                break;
+
+            case CoupPhase.Finished:
+                var winner = v.Player(v.WinnerId);
+                <div class="result @(v.WinnerId == Me.Id ? "won" : "")">
+                    <span class="result-icon"><CharacterIcon Character="Character.Duke" /></span>
+                    <h3>@(v.WinnerId == Me.Id ? "You win!" : winner is null ? "Game over" : $"{winner.Name} wins!")</h3>
+                    <p>@(v.WinnerId == Me.Id ? "Every rival has been driven into exile." : "Better luck at the next court.")</p>
+                    <button type="button" class="coup-btn primary" @onclick="OnExit">Back to the lobby</button>
+                </div>
+                break;
+        }
+
+        if (meView!.IsOut && v.Phase != CoupPhase.Finished)
+        {
+            <div class="spectator">
+                <p>You're out of this game. You can keep watching, or go back to the lobby.</p>
+                <button type="button" class="coup-btn small" disabled="@busy" @onclick="LeaveAsync">Back to the lobby</button>
+            </div>
+        }
+    };
+
+    // ------------------------------------------------------------------ moves
+
+    private bool CanChoose(CoupAction action)
+    {
+        var coins = meView!.Coins;
+        if (coins >= CoupRules.MustCoupAt && action != CoupAction.Coup) return false;
+        if (coins < CoupRules.Cost(action)) return false;
+        return !CoupRules.NeedsTarget(action) || Targets(action).Any();
+    }
+
+    private IEnumerable<CoupPlayerView> Targets(CoupAction action) =>
+        view!.Players.Where(p => p.Id != Me.Id && !p.IsOut && (action != CoupAction.Steal || p.Coins > 0));
+
+    private async Task ChooseActionAsync(CoupAction action)
+    {
+        if (CoupRules.NeedsTarget(action))
+        {
+            pendingAction = action; // ask for a target first
+            return;
+        }
+
+        await ActAsync(() => Table.TakeActionAsync(Me, Session, action, null));
+    }
+
+    private async Task ChooseTargetAsync(Guid targetId)
+    {
+        if (pendingAction is not { } action) return;
+        pendingAction = null;
+        await ActAsync(() => Table.TakeActionAsync(Me, Session, action, targetId));
+    }
+
+    private Task PassAsync() => ActAsync(() => Table.PassAsync(Me, Session));
+    private Task ChallengeAsync() => ActAsync(() => Table.ChallengeAsync(Me, Session));
+    private Task BlockAsync(Character claim) => ActAsync(() => Table.BlockAsync(Me, Session, claim));
+    private Task LoseAsync(int index) => ActAsync(() => Table.LoseInfluenceAsync(Me, Session, index));
+    private Task ShowCardAsync(int index) => ActAsync(() => Table.ShowCardAsync(Me, Session, index));
+    private Task DecideExamineAsync(bool forceSwap) => ActAsync(() => Table.DecideExamineAsync(Me, Session, forceSwap));
+
+    private void ToggleKeep(int index, int needed)
+    {
+        if (!keep.Remove(index) && keep.Count < needed) keep.Add(index);
+    }
+
+    private Task ConfirmExchangeAsync() => ActAsync(() => Table.ExchangeAsync(Me, Session, keep.ToList()));
+
+    private async Task AskToLeaveAsync()
+    {
+        // Nothing to lose once you're out, so no need to ask.
+        if (meView is { IsOut: true }) await LeaveAsync();
+        else confirmLeave = true;
+    }
+
+    private async Task LeaveAsync()
+    {
+        busy = true;
+        try
+        {
+            await Table.LeaveAsync(Me, Session);
+        }
+        finally
+        {
+            busy = false;
+            confirmLeave = false;
+        }
+
+        await OnExit.InvokeAsync();
+    }
+
+    private async Task ActAsync(Func<Task<bool>> move)
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            await move();
+        }
+        finally
+        {
+            busy = false;
+            Refresh();
+        }
+    }
+
+    // ------------------------------------------------------------------ text
+
+    private static string Initial(string name) => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant();
+
+    private string Subject(Guid? id) => id == Me.Id ? "You" : view?.Player(id)?.Name ?? "Someone";
+    private string Object(Guid? id) => id == Me.Id ? "you" : view?.Player(id)?.Name ?? "someone";
+    private string Possessive(Guid? id) => id == Me.Id ? "Your" : $"{view?.Player(id)?.Name ?? "Someone"}’s";
+    private string Verb(Guid? id, string you, string they) => id == Me.Id ? you : they;
+
+    private string ActionSentence(CoupView v)
+    {
+        var actor = v.CurrentPlayerId;
+        var who = Subject(actor);
+        var claims = Verb(actor, "claim", "claims");
+        return v.Action switch
+        {
+            CoupAction.Tax => $"{who} {claims} the Duke to collect Tax (3 coins).",
+            CoupAction.Assassinate => $"{who} {claims} the Assassin to assassinate {Object(v.TargetId)}.",
+            CoupAction.Steal => $"{who} {claims} the Captain to steal from {Object(v.TargetId)}.",
+            CoupAction.Exchange => $"{who} {claims} the Ambassador to exchange cards with the Court.",
+            CoupAction.Examine => $"{who} {claims} the Inquisitor to examine one of {(v.TargetId == Me.Id ? "your" : Possessive(v.TargetId))} cards.",
+            _ => ""
+        };
+    }
+
+    private string BlockQuestion(CoupView v) => v.Action switch
+    {
+        CoupAction.ForeignAid => $"{Subject(v.CurrentPlayerId)} {Verb(v.CurrentPlayerId, "ask", "asks")} for Foreign Aid. Anyone claiming the Duke can block it.",
+        CoupAction.Assassinate when v.TargetId == Me.Id => $"{Subject(v.CurrentPlayerId)} is assassinating you! Claim the Contessa to block it?",
+        CoupAction.Assassinate => $"{Subject(v.CurrentPlayerId)} {Verb(v.CurrentPlayerId, "are", "is")} assassinating {Object(v.TargetId)}, who can block with the Contessa.",
+        CoupAction.Steal when v.TargetId == Me.Id => $"{Subject(v.CurrentPlayerId)} is stealing from you! Claim the {OrList(v.AvailableBlocks)} to block it?",
+        CoupAction.Steal => $"{Subject(v.CurrentPlayerId)} {Verb(v.CurrentPlayerId, "are", "is")} stealing from {Object(v.TargetId)}, who can block with the {OrList(v.AvailableBlocks)}.",
+        CoupAction.Examine when v.TargetId == Me.Id => $"{Subject(v.CurrentPlayerId)} wants to examine one of your cards! Claim the Contessa to block it?",
+        CoupAction.Examine => $"{Subject(v.CurrentPlayerId)} {Verb(v.CurrentPlayerId, "want", "wants")} to examine {Object(v.TargetId)}, who can block with the Contessa.",
+        _ => ""
+    };
+
+    private static string OrList(IReadOnlyList<Character> characters) => characters.Count switch
+    {
+        0 => "",
+        1 => characters[0].ToString(),
+        _ => $"{string.Join(", ", characters.Take(characters.Count - 1))} or {characters[^1]}"
+    };
+
+    private string WaitingText(CoupView v)
+    {
+        var names = v.WaitingOn.Where(id => id != Me.Id).Select(id => v.Player(id)?.Name).OfType<string>().ToList();
+        return names.Count == 0 ? "Waiting…" : $"Waiting for {string.Join(", ", names)}…";
+    }
+
+    private string SeatClass(CoupPlayerView player)
+    {
+        var classes = new List<string>();
+        if (view!.Phase != CoupPhase.Finished && player.Id == view.CurrentPlayerId) classes.Add("turn");
+        if (view.IsWaitingOn(player.Id)) classes.Add("thinking");
+        if (player.IsOut) classes.Add("out");
+        if (player.Id == view.WinnerId) classes.Add("winner");
+        return string.Join(' ', classes);
+    }
+
+    private string SeatTag(CoupPlayerView player)
+    {
+        if (player.Id == view!.WinnerId) return "Winner";
+        if (player.HasLeft) return "Left the game";
+        if (player.IsOut) return "Out";
+        if (view.Phase == CoupPhase.Finished) return "";
+        if (view.IsWaitingOn(player.Id)) return player.Id == view.CurrentPlayerId ? "Their turn" : "Deciding…";
+        return player.Id == view.CurrentPlayerId ? "Their turn" : "";
+    }
+}

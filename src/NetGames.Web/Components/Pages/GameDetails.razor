@@ -14,22 +14,18 @@ else
 {
     <PageTitle>@game.Name · NetGames</PageTitle>
 
-    <a class="back-link" href="games">← All games</a>
-
-    <section class="game-hero">
-        <div class="hero-icon">
+    @* A slim bar instead of a big header, so the game itself starts near the top of the screen. *@
+    <header class="game-bar">
+        <a class="back-link" href="games">← All games</a>
+        <span class="bar-divider" aria-hidden="true"></span>
+        <div class="bar-icon">
             <GameIcon Name="@game.Name" IconUrl="@game.IconUrl" />
         </div>
-        <div>
-            <h1>@game.Name</h1>
-            <p class="meta">@game.PlayersLabel</p>
-            <p>@game.Description</p>
-            @if (!isInstalled)
-            {
-                <div class="coming-soon">This game is still being built by the team. Check back soon!</div>
-            }
-        </div>
-    </section>
+        <h1>@game.Name</h1>
+        <span class="meta">@game.PlayersLabel</span>
+        @* popovertarget opens the pop-up below with no JavaScript, so it works on this static page *@
+        <button type="button" class="about-link" popovertarget="about-game">About this game</button>
+    </header>
 
     @if (isInstalled && player is not null)
     {
@@ -39,6 +35,35 @@ else
                       @rendermode="@(new InteractiveServerRenderMode(prerender: false))" />
         </section>
     }
+
+    @if (!isInstalled)
+    {
+        @* Nothing to play yet, so say so on the page itself *@
+        <section class="not-ready">
+            <p>@game.Description</p>
+            <div class="coming-soon">This game is still being built by the team. Check back soon!</div>
+        </section>
+    }
+
+    @* The pop-up. The browser shows it above the page; Esc or a click outside closes it. *@
+    <div id="about-game" class="about-popup" popover role="dialog" aria-labelledby="about-title">
+        <div class="about-head">
+            <div class="about-icon">
+                <GameIcon Name="@game.Name" IconUrl="@game.IconUrl" />
+            </div>
+            <div>
+                <h2 id="about-title">About @game.Name</h2>
+                <p class="meta">@game.PlayersLabel</p>
+            </div>
+            <button type="button" class="close" popovertarget="about-game" popovertargetaction="hide" aria-label="Close">×</button>
+        </div>
+        <p>@game.Description</p>
+        @if (!isInstalled)
+        {
+            <div class="coming-soon">This game is still being built by the team. Check back soon!</div>
+        }
+        <button type="button" class="done" popovertarget="about-game" popovertargetaction="hide">Back to the game</button>
+    </div>
 }
 
 @code {

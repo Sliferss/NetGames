@@ -1,0 +1,70 @@
+@* One influence card. With no Character it shows the card back (an opponent's hidden card). *@
+
+@if (OnClick.HasDelegate)
+{
+    <button type="button" class="@CssClass" title="@Title" @onclick="OnClick" disabled="@Disabled" aria-pressed="@(Selected ? "true" : "false")">
+        @Face
+    </button>
+}
+else
+{
+    <div class="@CssClass" title="@Title">
+        @Face
+    </div>
+}
+
+@code {
+    /// <summary>The character on the card, or null for a face-down card.</summary>
+    [Parameter] public Character? Character { get; set; }
+
+    /// <summary>"lg" for your own hand, "md" for choices, "sm" for the table.</summary>
+    [Parameter] public string Size { get; set; } = "md";
+
+    /// <summary>Face-up because the player lost this influence.</summary>
+    [Parameter] public bool Revealed { get; set; }
+
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Show the action and block text (only on larger cards).</summary>
+    [Parameter] public bool ShowText { get; set; }
+
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private string CssClass =>
+        string.Join(' ', new[]
+        {
+            "coup-card",
+            Size,
+            Character is { } c ? CharacterInfo.CssClass(c) : "back",
+            Revealed ? "revealed" : null,
+            Character is not null && !ShowText ? "plain" : null,
+            Selected ? "selected" : null,
+            OnClick.HasDelegate ? "clickable" : null
+        }.Where(x => x is not null));
+
+    private string Title => Character is { } c ? (Revealed ? $"{CharacterInfo.Name(c)} (lost)" : CharacterInfo.Name(c)) : "Face-down card";
+
+    private RenderFragment Face => __builder =>
+    {
+        if (Character is { } character)
+        {
+            <span class="art"><CharacterIcon Character="character" /></span>
+            <span class="name">@CharacterInfo.Name(character)</span>
+            @if (ShowText)
+            {
+                <span class="text">@CharacterInfo.ActionText(character)</span>
+                <span class="text">@CharacterInfo.BlockText(character)</span>
+            }
+            @if (Revealed)
+            {
+                <span class="tag">Lost</span>
+            }
+        }
+        else
+        {
+            <span class="back-mark">C</span>
+            <span class="visually-hidden">Face-down card</span>
+        }
+    };
+}

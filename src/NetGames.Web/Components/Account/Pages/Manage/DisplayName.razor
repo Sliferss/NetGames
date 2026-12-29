@@ -1,0 +1,95 @@
+﻿@page "/Account/Manage/DisplayName"
+@using System.ComponentModel.DataAnnotations
+@using NetGames.Application.Common
+@using NetGames.Application.Players
+@using NetGames.Domain.Common
+@using NetGames.Domain.Players
+@inject PlayerService Players
+@inject CurrentPlayer CurrentPlayer
+@inject NavigationManager Navigation
+
+@* The name other players see on leaderboards and in games. It starts as the first part of
+   your email (set when your player profile is first created) and you can change it here. *@
+
+<PageTitle>Display name</PageTitle>
+
+<h3>Display name</h3>
+<p>This is the name other players see on the leaderboards and in games. Your email stays private.</p>
+
+<StatusMessage Message="@message" />
+
+<div class="row">
+    <div class="col-xl-6">
+        <EditForm Model="Input" FormName="display-name" OnValidSubmit="SaveAsync" method="post">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert" />
+
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.DisplayName" id="Input.DisplayName" class="form-control"
+                           placeholder="Your display name" maxlength="@MaxLength" autocomplete="nickname" />
+                <label for="Input.DisplayName" class="form-label">Display name</label>
+                <ValidationMessage For="() => Input.DisplayName" class="text-danger" />
+            </div>
+
+            <button type="submit" class="w-100 btn btn-lg btn-primary">Save</button>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    private const int MaxLength = Player.DisplayNameMaxLength; // the Domain's rule, so the two can't drift apart
+
+    private string? message;
+
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+
+    [SupplyParameterFromForm] private InputModel Input { get; set; } = default!;
+
+    // Set after a successful save, when the page redirects back to itself.
+    [SupplyParameterFromQuery] private bool Saved { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+
+        // On a normal visit, fill the box with the current name. (On a post, the box holds what was typed.)
+        if (HttpMethods.IsGet(HttpContext.Request.Method))
+        {
+            var me = await CurrentPlayer.GetAsync();
+            Input.DisplayName = me?.DisplayName ?? "";
+            if (Saved) message = "Your display name has been updated.";
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        var me = await CurrentPlayer.GetAsync();
+        if (me is null)
+        {
+            message = "Error: you need to be signed in to change your display name.";
+            return;
+        }
+
+        try
+        {
+            // PlayerService.RenameAsync loads the Player, calls Player.Rename (which checks the rules) and saves.
+            await Players.RenameAsync(me.Id, Input.DisplayName);
+        }
+        catch (Exception ex) when (ex is DomainException or NotFoundException)
+        {
+            message = $"Error: {ex.Message}";
+            return;
+        }
+
+        // Redirect, so a refresh doesn't post the form again and the whole page shows the new name.
+        Navigation.NavigateTo("Account/Manage/DisplayName?saved=true");
+    }
+
+    private sealed class InputModel
+    {
+        [Required(ErrorMessage = "Enter a display name.")]
+        [StringLength(MaxLength, ErrorMessage = "Display names can be up to {1} characters.")]
+        [Display(Name = "Display name")]
+        public string DisplayName { get; set; } = "";
+    }
+}

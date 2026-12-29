@@ -1,0 +1,139 @@
+﻿.ttt {
+    max-width: 40rem;
+}
+
+.muted {
+    color: var(--ng-muted);
+}
+
+.error {
+    color: #b42318;
+    margin-top: 1rem;
+}
+
+.lobby-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+    .lobby-head h2, .waiting h2 {
+        margin: 0;
+    }
+
+.tables {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+    .tables li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.9rem;
+        background: var(--ng-bg);
+        border: 1px solid var(--ng-pale);
+    }
+
+.waiting {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+
+.players {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    font-weight: 700;
+}
+
+.badge-x, .badge-o {
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+}
+
+.badge-x {
+    background: var(--ng-deep);
+    color: #fff;
+}
+
+.badge-o {
+    background: var(--ng-mint);
+    color: var(--ng-deep);
+}
+
+.vs {
+    color: var(--ng-muted);
+}
+
+.status {
+    margin: 1rem 0;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ng-deep);
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.6rem;
+    width: min(100%, 22rem);
+    margin-bottom: 1rem;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: 2px solid var(--ng-mint);
+    border-radius: 1.1rem;
+    background: #fff;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.12s ease, transform 0.12s ease;
+}
+
+    .cell:not(:disabled):hover {
+        background: var(--ng-pale);
+        transform: translateY(-2px);
+    }
+
+    .cell:disabled {
+        cursor: default;
+    }
+
+    .cell.x {
+        color: var(--ng-deep);
+    }
+
+    .cell.o {
+        color: var(--ng-teal);
+    }
+
+    .cell.win {
+        background: var(--ng-mint);
+        border-color: var(--ng-deep);
+    }
+
+    .cell:focus-visible {
+        outline: 3px solid var(--ng-teal);
+        outline-offset: 2px;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .cell {
+        transition: none;
+    }
+}

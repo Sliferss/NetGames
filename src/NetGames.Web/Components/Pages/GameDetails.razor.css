@@ -1,27 +1,87 @@
-﻿.back-link {
-    display: inline-block;
-    margin-bottom: 1.5rem;
+﻿/* ---------- slim bar above the game ---------- */
+.game-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.9rem;
+    margin-bottom: 0.9rem;
+}
+
+.back-link {
     text-decoration: none;
     font-weight: 600;
+    white-space: nowrap;
 }
 
-.game-hero {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2rem;
-    align-items: flex-start;
+.about-link {
+    margin-left: auto;
+    border: 2px solid var(--ng-teal);
+    background: transparent;
+    color: var(--ng-deep);
+    border-radius: 999px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.hero-icon {
-    width: 10rem;
+    .about-link:hover,
+    .about-link:focus-visible {
+        background: var(--ng-pale);
+        outline: none;
+    }
+
+.bar-divider {
+    width: 1px;
+    height: 1.6rem;
+    background: var(--ng-pale);
+}
+
+.bar-icon {
+    width: 2.25rem;
     flex-shrink: 0;
 }
 
+.game-bar h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    line-height: 1.2;
+    color: var(--ng-deep);
+}
+
 .meta {
-    margin-top: -0.5rem;
     font-weight: 600;
     color: var(--ng-teal);
 }
+
+.game-bar .meta {
+    font-size: 0.9rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--ng-pale);
+}
+
+/* ---------- the game ---------- */
+.game-stage {
+    padding: clamp(0.75rem, 2vw, 1.25rem);
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+}
+
+/* ---------- game not built yet ---------- */
+.not-ready {
+    padding: 1.25rem 1.5rem;
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+}
+
+    .not-ready p {
+        margin: 0 0 0.4rem;
+        max-width: 60rem;
+    }
 
 .coming-soon {
     display: inline-block;
@@ -32,10 +92,82 @@
     color: var(--ng-deep);
     font-weight: 600;
 }
-.game-stage {
-    margin-top: 2rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    background: #fff;
-    border: 1px solid var(--ng-pale);
+
+/* ---------- about pop-up ---------- */
+.about-popup {
+    width: min(92vw, 34rem);
+    margin: auto; /* centres it in the window */
+    padding: 1.5rem 1.75rem;
+    border: none;
     border-radius: 1.25rem;
+    background: #fff;
+    color: inherit;
+    box-shadow: 0 24px 60px rgba(20, 40, 36, 0.3);
+}
+
+    .about-popup::backdrop {
+        background: rgba(28, 43, 41, 0.5);
+    }
+
+.about-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.about-icon {
+    width: 4rem;
+    flex-shrink: 0;
+}
+
+.about-popup h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: var(--ng-deep);
+}
+
+.about-popup .meta {
+    margin: 0.15rem 0 0;
+}
+
+.about-popup p {
+    margin: 0 0 1rem;
+    line-height: 1.5;
+}
+
+.close {
+    margin-left: auto;
+    align-self: flex-start;
+    width: 2.2rem;
+    height: 2.2rem;
+    border: none;
+    border-radius: 50%;
+    background: var(--ng-pale);
+    color: var(--ng-deep);
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.done {
+    display: block;
+    margin: 0.5rem 0 0 auto;
+    border: none;
+    border-radius: 999px;
+    padding: 0.55rem 1.3rem;
+    background: var(--ng-deep);
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.close:hover, .close:focus-visible {
+    background: var(--ng-mint, #A8DCD2);
+    outline: none;
+}
+
+.done:hover, .done:focus-visible {
+    background: #1B524C;
+    outline: none;
 }

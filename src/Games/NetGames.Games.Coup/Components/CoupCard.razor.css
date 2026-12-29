@@ -1,0 +1,123 @@
+/* Sizes are in em, so a parent can scale a whole card by setting font-size. */
+.coup-card {
+    --card: #2F3E46;
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.35em;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    border-radius: 14px;
+    background: var(--card);
+    color: #FFFDF8;
+    box-shadow: 0 4px 12px rgba(20, 40, 36, 0.18);
+    font: inherit;
+    text-align: center;
+    padding: 0.7em 0.5em;
+    overflow: hidden;
+    box-sizing: border-box; /* the width includes padding and border, so each size is exact */
+    flex-shrink: 0; /* never squash a card: every card of a size is the same size */
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+/* A soft light band behind the artwork */
+.coup-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 55%;
+    background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.22), transparent 70%);
+    pointer-events: none;
+}
+
+/* Sizes */
+.coup-card.lg { width: 9.5em; min-height: 13.5em; }
+.coup-card.md { width: 7em; min-height: 9.8em; }
+.coup-card.sm { width: 3.2em; min-height: 4.5em; padding: 0.35em 0.2em; border-width: 2px; border-radius: 8px; gap: 0.1em; }
+
+.art { display: block; width: 62%; aspect-ratio: 1; margin-top: 0.3em; }
+.sm .art { width: 70%; margin-top: 0.1em; }
+
+.name { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 0.85em; }
+.lg .name { font-size: 1em; }
+.md .name { font-size: 0.74em; letter-spacing: 0.02em; }
+.sm .name { display: none; } /* too small to read: the icon and the tooltip say who it is */
+.sm .art { margin: auto 0; }
+
+/* Without the rules text, centre the art and name on the card */
+.plain { justify-content: center; }
+.plain .art { margin-top: 0; }
+
+.text { font-size: 0.72em; line-height: 1.25; opacity: 0.92; }
+
+/* Character colours (all pass 4.5:1 with the cream text) */
+.duke { --card: #6B3FA0; }
+.assassin { --card: #2F2F3A; }
+.captain { --card: #1F5FA8; }
+.ambassador { --card: #2E7D4F; }
+.contessa { --card: #B3263E; }
+.inquisitor { --card: #8A6100; }
+
+/* Card back */
+.back {
+    --card: #1B524C;
+    background:
+        repeating-linear-gradient(45deg, rgba(168, 220, 210, 0.16) 0 6px, transparent 6px 14px),
+        repeating-linear-gradient(-45deg, rgba(168, 220, 210, 0.16) 0 6px, transparent 6px 14px),
+        var(--card);
+    justify-content: center;
+}
+
+.back-mark {
+    display: grid;
+    place-items: center;
+    width: 2.4em;
+    height: 2.4em;
+    border-radius: 50%;
+    border: 2px solid #A8DCD2;
+    background: #1B524C;
+    color: #A8DCD2;
+    font-weight: 700;
+    font-size: 1.2em;
+}
+
+.sm .back-mark { width: 1.4em; height: 1.4em; font-size: 0.7em; }
+
+/* Lost influence: face up but greyed out */
+.revealed { filter: grayscale(0.65); opacity: 0.6; }
+
+.tag {
+    position: absolute;
+    top: 0.4em;
+    right: -1.8em;
+    transform: rotate(35deg);
+    background: #FFFDF8;
+    color: #1E2F2C;
+    font-size: 0.6em;
+    font-weight: 700;
+    padding: 0.1em 2em;
+    text-transform: uppercase;
+}
+
+.sm .tag { display: none; }
+
+/* Clickable cards (choosing a card to lose, or to keep in an exchange) */
+button.coup-card { cursor: pointer; }
+button.coup-card:hover:not(:disabled),
+button.coup-card:focus-visible { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(20, 40, 36, 0.25); outline: none; }
+button.coup-card:disabled { cursor: default; }
+
+.selected {
+    border-color: #F3D98B;
+    box-shadow: 0 0 0 4px #D9A93A, 0 10px 20px rgba(20, 40, 36, 0.25);
+    transform: translateY(-4px);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+}

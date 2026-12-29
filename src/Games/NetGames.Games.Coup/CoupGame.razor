@@ -1,0 +1,357 @@
+@* The entry point the platform renders at /games/coup.
+   Screens: Menu → (How to play) → Lobby → Table (waiting room, then the board). *@
+
+@inherits GameComponentBase
+@implements IAsyncDisposable
+@inject CoupLobby Lobby
+@inject IJSRuntime JS
+
+@* The whole game is sized to the window (see CoupGame.razor.js), and each screen fits inside it. *@
+<div class="coup" @ref="root">
+    @switch (screen)
+    {
+        case Screen.Menu:
+            <section class="screen menu">
+                <div class="fan" aria-hidden="true">
+                    <span class="fan-card"><CoupCard Size="lg" Character="Character.Assassin" /></span>
+                    <span class="fan-card"><CoupCard Size="lg" Character="Character.Duke" /></span>
+                    <span class="fan-card"><CoupCard Size="lg" Character="Character.Contessa" /></span>
+                </div>
+                <h1>Coup</h1>
+                <p class="tagline">Bribe, bluff and outwit your rivals. There is only room for one.</p>
+                <p class="meta">2 to 6 players · about 15 minutes</p>
+                <div class="menu-buttons">
+                    <button type="button" class="coup-btn primary big" @onclick="OpenLobbyAsync">Play</button>
+                    <button type="button" class="coup-btn big" @onclick="() => screen = Screen.Rules">How to play</button>
+                </div>
+            </section>
+            break;
+
+        case Screen.Rules:
+            <div class="screen scroll">
+                <HowToPlay OnBack="() => screen = Screen.Menu" BackText="Back to menu" />
+            </div>
+            break;
+
+        case Screen.Lobby:
+            <section class="screen scroll lobby">
+                <header class="lobby-head">
+                    <button type="button" class="coup-btn small" @onclick="() => screen = Screen.Menu">← Menu</button>
+                    <h2>Lobby</h2>
+                </header>
+
+                <div class="host-card">
+                    <div>
+                        <h3>Host a table</h3>
+                        <p>Open a table, wait for friends to join, then start the game once there are 2 to 6 players.</p>
+                    </div>
+                    <button type="button" class="coup-btn primary big" disabled="@busy" @onclick="HostAsync">Host a table</button>
+                </div>
+
+                @if (message is not null)
+                {
+                    <p class="message">@message</p>
+                }
+
+                <h3 class="section-title">Open tables</h3>
+                @{ var open = Lobby.OpenTables; }
+                @if (open.Count == 0)
+                {
+                    <p class="empty">No open tables yet. Host one, and your friends will see it here.</p>
+                }
+                else
+                {
+                    <ul class="tables">
+                        @foreach (var openTable in open)
+                        {
+                            var players = openTable.Players;
+                            <li class="table-row">
+                                <span class="avatar">@Initial(openTable.Host.DisplayName)</span>
+                                <div class="table-info">
+                                    <strong>@openTable.Host.DisplayName’s table</strong>
+                                    <span class="names">@CharacterInfo.SetName(openTable.CourtSet) · @string.Join(", ", players.Select(p => p.DisplayName))</span>
+                                </div>
+                                <span class="seat-dots" aria-label="@players.Count of @CoupRules.MaxPlayers seats taken">
+                                    @for (var i = 0; i < CoupRules.MaxPlayers; i++)
+                                    {
+                                        <span class="dot @(i < players.Count ? "taken" : "")"></span>
+                                    }
+                                    <span class="count">@players.Count/@CoupRules.MaxPlayers</span>
+                                </span>
+                                <button type="button" class="coup-btn primary" disabled="@(busy || openTable.IsFull)"
+                                        @onclick="() => JoinAsync(openTable.Id)">
+                                    @(openTable.IsFull ? "Full" : "Join")
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+            break;
+
+        case Screen.Table when table is not null:
+            if (table.Status == CoupTableStatus.Waiting)
+            {
+                var seated = table.Players;
+                var isHost = table.Host.Id == Me.Id;
+                <section class="screen scroll waiting-room">
+                    <header>
+                        <h2>@table.Host.DisplayName’s table</h2>
+                        <p>@seated.Count of @CoupRules.MaxPlayers seats taken. The host starts the game.</p>
+                    </header>
+
+                    <ol class="seats">
+                        @for (var i = 0; i < CoupRules.MaxPlayers; i++)
+                        {
+                            if (i < seated.Count)
+                            {
+                                var player = seated[i];
+                                <li class="seat taken">
+                                    <span class="avatar">@Initial(player.DisplayName)</span>
+                                    <span class="seat-name">@player.DisplayName</span>
+                                    @if (player.Id == table.Host.Id)
+                                    {
+                                        <span class="badge">Host</span>
+                                    }
+                                    @if (player.Id == Me.Id)
+                                    {
+                                        <span class="badge you">You</span>
+                                    }
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="seat empty"><span class="avatar">+</span><span>Open seat</span></li>
+                            }
+                        }
+                    </ol>
+
+                    <div class="court-pick">
+                        <h3>Court characters</h3>
+                        @if (isHost)
+                        {
+                            <div class="court-options" role="radiogroup" aria-label="Court characters">
+                                @foreach (var set in Enum.GetValues<CourtSet>())
+                                {
+                                    var chosen = table.CourtSet == set;
+                                    <button type="button" role="radio" aria-checked="@(chosen ? "true" : "false")"
+                                            class="court-option @(chosen ? "chosen" : "")" disabled="@busy"
+                                            @onclick="() => SetCourtAsync(set)">
+                                        <span class="court-name">@CharacterInfo.SetName(set)</span>
+                                        <span class="court-icons">
+                                            @foreach (var character in CharacterInfo.InPlay(set))
+                                            {
+                                                <span class="mini @CharacterInfo.CssClass(character)" title="@character"><CharacterIcon Character="character" /></span>
+                                            }
+                                        </span>
+                                    </button>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="court-chosen">
+                                @foreach (var character in CharacterInfo.InPlay(table.CourtSet))
+                                {
+                                    <CharacterName Character="character" />
+                                }
+                                <span class="hint">Chosen by the host</span>
+                            </p>
+                        }
+                    </div>
+
+                    <div class="waiting-actions">
+                        @if (isHost)
+                        {
+                            <button type="button" class="coup-btn primary big" disabled="@(busy || !table.CanStart)" @onclick="StartAsync">
+                                Start game
+                            </button>
+                            <span class="hint">
+                                @(table.CanStart ? $"Ready to start with {seated.Count} players." : "Waiting for at least one more player to join…")
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="hint">Waiting for @table.Host.DisplayName to start the game…</span>
+                        }
+                    </div>
+
+                    <div class="waiting-foot">
+                        <button type="button" class="coup-btn small" @onclick="() => showRules = true">How to play</button>
+                        <button type="button" class="coup-btn small danger" disabled="@busy" @onclick="LeaveWaitingRoomAsync">
+                            @(isHost ? "Close table" : "Leave table")
+                        </button>
+                    </div>
+                </section>
+            }
+            else if (table.Status == CoupTableStatus.Closed && table.ViewFor(Me.Id) is null)
+            {
+                <section class="screen closed">
+                    <h2>This table was closed</h2>
+                    <p>The host closed the table before the game started.</p>
+                    <button type="button" class="coup-btn primary" @onclick="BackToLobbyAsync">Back to the lobby</button>
+                </section>
+            }
+            else
+            {
+                <div class="screen board-screen">
+                    <CoupBoard Table="table" Me="Me" Session="Session"
+                               OnExit="BackToLobbyAsync" OnShowRules="() => showRules = true" />
+                </div>
+            }
+            break;
+    }
+
+    @if (showRules)
+    {
+        <div class="overlay" role="dialog" aria-modal="true" aria-label="How to play">
+            <div class="overlay-panel">
+                <HowToPlay OnBack="() => showRules = false" BackText="Back to the game" />
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private enum Screen { Menu, Rules, Lobby, Table }
+
+    private Screen screen = Screen.Menu;
+    private ElementReference root;
+    private IJSObjectReference? fitModule;
+    private CoupTable? table;
+    private bool busy;
+    private bool showRules;
+    private string? message;
+
+    protected override void OnInitialized()
+    {
+        Lobby.Changed += OnChanged;
+
+        // Back after a refresh? Go straight to your table.
+        if (Lobby.FindActiveTable(Me.Id) is { } active)
+        {
+            Attach(active);
+            screen = Screen.Table;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+
+        // Collocated JS file, served from this project's static assets.
+        fitModule = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/NetGames.Games.Coup/CoupGame.razor.js");
+        await fitModule.InvokeVoidAsync("fit", root);
+    }
+
+    private async Task OpenLobbyAsync()
+    {
+        message = null;
+        screen = Screen.Lobby;
+        await Lobby.SweepAsync(); // tidy up closed and idle tables
+    }
+
+    private async Task HostAsync()
+    {
+        await RunAsync(() =>
+        {
+            Attach(Lobby.CreateTable(Me, Session));
+            screen = Screen.Table;
+            return Task.CompletedTask;
+        });
+    }
+
+    private async Task JoinAsync(Guid tableId)
+    {
+        await RunAsync(async () =>
+        {
+            if (await Lobby.JoinAsync(tableId, Me, Session) is { } joined)
+            {
+                Attach(joined);
+                screen = Screen.Table;
+            }
+            else
+            {
+                message = "Sorry, that table has just filled up or started. Try another, or host your own.";
+            }
+        });
+    }
+
+    private async Task StartAsync()
+    {
+        if (table is not { } current) return;
+        await RunAsync(() => current.StartAsync(Me, Session));
+    }
+
+    private async Task SetCourtAsync(CourtSet set)
+    {
+        if (table is not { } current) return;
+        await RunAsync(() => current.SetCourtSetAsync(Me, set));
+    }
+
+    private async Task LeaveWaitingRoomAsync()
+    {
+        if (table is not { } current) return;
+        await RunAsync(() => current.LeaveAsync(Me, Session));
+        Detach();
+        screen = Screen.Lobby;
+    }
+
+    private async Task BackToLobbyAsync()
+    {
+        showRules = false;
+        Detach();
+        await OpenLobbyAsync();
+    }
+
+    private async Task RunAsync(Func<Task> work)
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            await work();
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Attach(CoupTable newTable)
+    {
+        Detach();
+        table = newTable;
+        table.Changed += OnChanged;
+    }
+
+    private void Detach()
+    {
+        if (table is not null) table.Changed -= OnChanged;
+        table = null;
+    }
+
+    // Another player did something: redraw on this player's own connection.
+    private void OnChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private static string Initial(string name) => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant();
+
+    public async ValueTask DisposeAsync()
+    {
+        Lobby.Changed -= OnChanged;
+        Detach();
+
+        if (fitModule is not null)
+        {
+            try
+            {
+                await fitModule.InvokeVoidAsync("unfit", root);
+                await fitModule.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+                // The browser tab has already closed: nothing to tidy up.
+            }
+        }
+    }
+}

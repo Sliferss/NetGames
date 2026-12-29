@@ -1,0 +1,162 @@
+﻿@inherits GameComponentBase
+@implements IDisposable
+@inject TicTacToeLobby Lobby
+
+<div class="ttt">
+    @if (table is null)
+    {
+        <section class="lobby">
+            <div class="lobby-head">
+                <h2>Find an opponent</h2>
+                <button class="btn btn-primary" @onclick="CreateTable">Create a table</button>
+            </div>
+
+            @if (openTables.Count == 0)
+            {
+                <p class="muted">No open tables yet. Create one and wait for someone to join.</p>
+            }
+            else
+            {
+                <ul class="tables">
+                    @foreach (var t in openTables)
+                    {
+                        <li>
+                            <span><strong>@t.Host.DisplayName</strong> is waiting for an opponent</span>
+                            <button class="btn btn-outline-primary" @onclick="() => JoinAsync(t.Id)">Join</button>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    }
+    else if (table.Status == TableStatus.Waiting)
+    {
+        <section class="waiting">
+            <h2>Waiting for an opponent…</h2>
+            <p class="muted">Your table is open. Ask a teammate to open Tic Tac Toe and click Join.</p>
+            <button class="btn btn-outline-primary" @onclick="CancelAsync">Cancel</button>
+        </section>
+    }
+    else
+    {
+        <section class="match">
+            <div class="players">
+                <span class="badge-x">X · @table.Host.DisplayName</span>
+                <span class="vs">vs</span>
+                <span class="badge-o">O · @table.Guest?.DisplayName</span>
+            </div>
+
+            <p class="status" aria-live="polite">@StatusText</p>
+
+            <div class="board">
+                @for (var i = 0; i < 9; i++)
+                {
+                    var index = i;
+                    var cell = table.Board.Cells[index];
+                    <button class="cell @CellClass(index)" disabled="@(!CanPlay(index))"
+                            aria-label="@($"Square {index + 1}: {(cell == Mark.None ? "empty" : cell.ToString())}")"
+                            @onclick="() => PlayAsync(index)">
+                        @(cell == Mark.None ? "" : cell.ToString())
+                    </button>
+                }
+            </div>
+
+            @if (table.Status == TableStatus.Playing)
+            {
+                <button class="btn btn-link" @onclick="LeaveAsync">Leave game (counts as a loss)</button>
+            }
+            else
+            {
+                <button class="btn btn-primary" @onclick="BackToLobby">Back to the lobby</button>
+            }
+        </section>
+    }
+
+    @if (error is not null)
+    {
+        <p class="error">@error</p>
+    }
+</div>
+
+@code {
+    private TicTacToeTable? table;
+    private IReadOnlyList<TicTacToeTable> openTables = [];
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Lobby.SweepIdleTablesAsync();
+        Lobby.Changed += OnLobbyChanged;
+        Attach(Lobby.FindActiveTable(Me.Id)); // Rejoin a game you were in, e.g. after a refresh
+        openTables = Lobby.OpenTables;
+    }
+
+    private void Attach(TicTacToeTable? newTable)
+    {
+        if (table is not null) table.Changed -= OnTableChanged;
+        table = newTable;
+        if (table is not null) table.Changed += OnTableChanged;
+    }
+
+    private void CreateTable()
+    {
+        error = null;
+        Attach(Lobby.CreateTable(Me, Session));
+    }
+
+    private async Task JoinAsync(Guid tableId)
+    {
+        error = null;
+        var joined = await Lobby.JoinAsync(tableId, Me, Session);
+        if (joined is null)
+            error = "That table is no longer available.";
+        Attach(joined);
+    }
+
+    private Task PlayAsync(int index) => table!.PlayAsync(Me, index, Session);
+
+    private Task LeaveAsync() => table!.LeaveAsync(Me, Session);
+
+    private async Task CancelAsync()
+    {
+        await table!.LeaveAsync(Me, Session);
+        Attach(null);
+    }
+
+    private void BackToLobby()
+    {
+        Attach(null);
+        openTables = Lobby.OpenTables;
+    }
+
+    private bool CanPlay(int index) =>
+        table is { Status: TableStatus.Playing } t && t.Board.CanPlay(index, t.MarkFor(Me.Id));
+
+    private string CellClass(int index)
+    {
+        var mark = table!.Board.Cells[index] switch { Mark.X => "x", Mark.O => "o", _ => "" };
+        return table.Board.WinningLine.Contains(index) ? $"{mark} win" : mark;
+    }
+
+    private string StatusText => table!.Status switch
+    {
+        TableStatus.Finished or TableStatus.Cancelled => table.ResultText ?? "Game over",
+        _ when table.Board.Turn == table.MarkFor(Me.Id) => "Your turn",
+        _ => $"Waiting for {table.OpponentOf(Me.Id)?.DisplayName} to play…"
+    };
+
+    // Changes can come from the OTHER player's connection, so redraw through InvokeAsync
+    private void OnLobbyChanged() => _ = InvokeAsync(() =>
+    {
+        openTables = Lobby.OpenTables;
+        StateHasChanged();
+    });
+
+    private void OnTableChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Lobby.Changed -= OnLobbyChanged;
+        if (table is not null) table.Changed -= OnTableChanged;
+    }
+}

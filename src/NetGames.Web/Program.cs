@@ -10,6 +10,8 @@ using NetGames.Web.Components.Account;
 using NetGames.Web.Services;
 using NetGames.Games.Abstractions;
 using NetGames.Games.GuessTheNumber;
+using NetGames.Games.TicTacToe;
+using NetGames.Games.Coup;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,6 +57,8 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 builder.Services.AddScoped<CurrentPlayer>();
 // ---------- Games: one line per installed game ----------
 builder.Services.AddGame<GuessTheNumberModule>();
+builder.Services.AddGame<TicTacToeModule>();
+builder.Services.AddGame<CoupModule>();
 
 // ---------- HTTP pipeline ----------
 var app = builder.Build();

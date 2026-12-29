@@ -1,0 +1,9 @@
+@* A character's name in its card colour, with its icon, so mentions in the rules are easy to spot. *@
+<span class="who @CharacterInfo.CssClass(Character)"><span class="ico"><CharacterIcon Character="Character" /></span>@(Text ?? CharacterInfo.Name(Character))</span>
+
+@code {
+    [Parameter, EditorRequired] public Character Character { get; set; }
+
+    /// <summary>Optional wording in place of the name, e.g. "Dukes".</summary>
+    [Parameter] public string? Text { get; set; }
+}

@@ -1,0 +1,205 @@
+@* The rules: an at-a-glance table, the characters, then the details. Character names are colour-coded
+   with CharacterName so they're easy to spot. Used from the menu and as a pop-up during a game. *@
+
+<article class="how-to-play">
+    <header class="top">
+        <h2>How to play Coup</h2>
+        <button type="button" class="coup-btn" @onclick="OnBack">@BackText</button>
+    </header>
+
+    <section class="goal">
+        <h3>The goal</h3>
+        <p>
+            Every face-down card in front of you is one <strong>influence</strong>. Lose an influence and you turn one of
+            your cards face up. Lose both and you're out. <strong>Be the last player with influence to win.</strong>
+        </p>
+    </section>
+
+    <section>
+        <h3>Setting up</h3>
+        <ul>
+            <li>
+                The deck has three cards of each character in play. Before starting, the host picks the court:
+                <strong>classic</strong> (with the <CharacterName Character="Character.Ambassador" />),
+                the <CharacterName Character="Character.Inquisitor" /> instead of the Ambassador, or <strong>both</strong>.
+            </li>
+            <li>Everyone gets <strong>2 face-down cards</strong> (only you can see yours) and <strong>2 coins</strong>.</li>
+            <li>The leftover cards form the <strong>Court</strong> deck.</li>
+            <li>In a two-player game, whoever goes first starts with just 1 coin.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Actions at a glance</h3>
+        <p>On your turn you must take exactly one action. You can't pass.</p>
+        <div class="table-wrap">
+            <table class="glance">
+                <thead>
+                    <tr>
+                        <th scope="col">Character</th>
+                        <th scope="col">Action</th>
+                        <th scope="col">What it does</th>
+                        <th scope="col">Blocked by</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="anyone">Anyone</td>
+                        <td class="act">Income</td>
+                        <td>Take 1 coin.</td>
+                        <td class="none">Can't be blocked</td>
+                    </tr>
+                    <tr>
+                        <td class="anyone">Anyone</td>
+                        <td class="act">Foreign Aid</td>
+                        <td>Take 2 coins.</td>
+                        <td><CharacterName Character="Character.Duke" /></td>
+                    </tr>
+                    <tr>
+                        <td class="anyone">Anyone</td>
+                        <td class="act">Coup</td>
+                        <td>Pay 7 coins: a player of your choice loses an influence. <strong>You must Coup if you start your turn with 10 or more coins.</strong></td>
+                        <td class="none">Can't be blocked</td>
+                    </tr>
+                    <tr>
+                        <td><CharacterName Character="Character.Duke" /></td>
+                        <td class="act">Tax</td>
+                        <td>Take 3 coins.</td>
+                        <td class="none">Can't be blocked</td>
+                    </tr>
+                    <tr>
+                        <td><CharacterName Character="Character.Assassin" /></td>
+                        <td class="act">Assassinate</td>
+                        <td>Pay 3 coins: a player of your choice loses an influence.</td>
+                        <td><CharacterName Character="Character.Contessa" /></td>
+                    </tr>
+                    <tr>
+                        <td><CharacterName Character="Character.Captain" /></td>
+                        <td class="act">Steal</td>
+                        <td>Take 2 coins from another player (1 if they only have 1).</td>
+                        <td class="blockers">
+                            <CharacterName Character="Character.Captain" />
+                            <CharacterName Character="Character.Ambassador" />
+                            <CharacterName Character="Character.Inquisitor" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><CharacterName Character="Character.Ambassador" /></td>
+                        <td class="act">Exchange</td>
+                        <td>Draw 2 cards from the Court, keep the cards you want, and return 2. Then the Court is shuffled.</td>
+                        <td class="none">Can't be blocked</td>
+                    </tr>
+                    <tr>
+                        <td><CharacterName Character="Character.Inquisitor" /></td>
+                        <td class="act">Examine</td>
+                        <td>A player shows you one of their cards (they choose which). You may make them shuffle it into the Court and draw a new one.</td>
+                        <td><CharacterName Character="Character.Contessa" /></td>
+                    </tr>
+                    <tr>
+                        <td><CharacterName Character="Character.Contessa" /></td>
+                        <td class="act none">No action</td>
+                        <td>Blocks an assassination, or an Inquisitor examining you.</td>
+                        <td class="none">-</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note">
+            Any action that needs a character can be <strong>challenged</strong>, and so can any block.
+            Income, Foreign Aid and Coup can't be challenged, because they don't claim a character.
+        </p>
+    </section>
+
+    <section>
+        <h3>The characters</h3>
+        <p>To use a character's action or block, you only have to <strong>say</strong> you have that card.</p>
+        <div class="characters">
+            @foreach (var character in CharacterInfo.All)
+            {
+                <div class="character">
+                    <span class="tile-card"><CoupCard Character="character" Size="md" /></span>
+                    <div class="detail">
+                        <h4><CharacterName Character="character" /></h4>
+                        <p><span class="label">Action</span><span>@CharacterInfo.ActionText(character)</span></p>
+                        <p><span class="label">Blocks</span><span>@CharacterInfo.BlockText(character).Replace("Blocks ", "")</span></p>
+                    </div>
+                </div>
+            }
+        </div>
+        <p class="note">
+            The <CharacterName Character="Character.Inquisitor" /> comes from <em>Coup: Reformation</em>.
+            It's only in the deck if the host chose a court with it.
+        </p>
+    </section>
+
+    <section>
+        <h3>Bluffing and challenges</h3>
+        <p>
+            You can claim any character, whether you have it or not. When someone claims a character,
+            every other player gets the chance to <strong>challenge</strong> or <strong>allow</strong> it.
+        </p>
+        <div class="outcomes">
+            <div class="outcome">
+                <h4>They had the card</h4>
+                <p>
+                    They show it, shuffle it back into the Court and draw a replacement, so their hand stays secret.
+                    The challenger loses an influence, and the action goes ahead.
+                </p>
+            </div>
+            <div class="outcome">
+                <h4>They were bluffing</h4>
+                <p>
+                    They lose an influence and their action fails. Any coins they paid for it are given back.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <h3>Blocking</h3>
+        <ul>
+            <li><strong>Foreign Aid</strong> can be blocked by anyone claiming the <CharacterName Character="Character.Duke" />.</li>
+            <li><strong>An assassination</strong> can be blocked by its target claiming the <CharacterName Character="Character.Contessa" />.</li>
+            <li>
+                <strong>Stealing</strong> can be blocked by its target claiming the <CharacterName Character="Character.Captain" />,
+                the <CharacterName Character="Character.Ambassador" /> or the <CharacterName Character="Character.Inquisitor" />
+                (whichever are in the deck).
+            </li>
+            <li><strong>Examining</strong> can be blocked by its target claiming the <CharacterName Character="Character.Contessa" />.</li>
+        </ul>
+        <p>
+            A block is a claim too, so anyone can challenge it. If a block holds, the action fails,
+            and coins paid for it stay spent.
+        </p>
+        <p class="note">
+            Careful with assassinations: challenge the <CharacterName Character="Character.Assassin" /> and lose, or bluff the
+            <CharacterName Character="Character.Contessa" /> and get caught, and you can lose both influences in one turn.
+        </p>
+    </section>
+
+    <section>
+        <h3>Losing influence</h3>
+        <p>
+            Whenever you lose an influence, <strong>you</strong> choose which card to turn face up. Face-up cards no longer count.
+            When both are face up you're out, and your coins go back to the Treasury.
+        </p>
+    </section>
+
+    <section class="online">
+        <h3>Playing here</h3>
+        <ul>
+            <li>The game waits for everyone who can respond to press <strong>Challenge</strong>, <strong>Block</strong> or <strong>Allow</strong>.</li>
+            <li>The log on the right shows everything that has happened. It never says which card an Inquisitor saw.</li>
+            <li>Leaving a game in progress counts as a loss, and you give up your cards.</li>
+        </ul>
+    </section>
+
+    <footer class="bottom">
+        <button type="button" class="coup-btn primary" @onclick="OnBack">@BackText</button>
+    </footer>
+</article>
+
+@code {
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public string BackText { get; set; } = "Back";
+}

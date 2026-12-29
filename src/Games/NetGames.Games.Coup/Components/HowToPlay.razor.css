@@ -1,0 +1,99 @@
+.how-to-play {
+    max-width: 62rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: #1E2F2C;
+}
+
+.top, .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bottom { justify-content: center; }
+
+h2 { margin: 0; color: var(--ng-deep, #246B63); font-weight: 700; }
+h3 { margin: 0 0 0.6rem; color: var(--ng-deep, #246B63); font-size: 1.25rem; font-weight: 700; }
+h4 { margin: 0 0 0.25rem; color: var(--ng-deep, #246B63); font-size: 1.05rem; font-weight: 700; }
+p { margin: 0 0 0.5rem; line-height: 1.5; }
+ul { margin: 0 0 0.5rem; padding-left: 1.25rem; line-height: 1.6; }
+
+section {
+    background: #FBFDFC;
+    border: 1px solid var(--ng-pale, #D5EDE7);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+}
+
+.goal { background: var(--ng-pale, #D5EDE7); border-color: var(--ng-pale, #D5EDE7); }
+
+.note { color: var(--ng-muted, #55706B); font-size: 0.95rem; margin-top: 0.5rem; }
+
+/* ---------- at-a-glance table ---------- */
+.table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--ng-pale, #D5EDE7); margin: 0.5rem 0; }
+
+.glance { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.glance thead tr { background: var(--ng-deep, #246B63); }
+.glance th { color: #FFFFFF; text-align: left; font-weight: 700; padding: 0.6rem 0.8rem; white-space: nowrap; }
+.glance td { padding: 0.55rem 0.8rem; vertical-align: middle; border-top: 1px solid var(--ng-pale, #D5EDE7); line-height: 1.4; }
+.glance tbody tr:nth-child(even) { background: #F4FAF8; }
+.glance td:first-child { white-space: nowrap; }
+.glance .act { font-weight: 700; white-space: nowrap; }
+.glance .anyone { color: var(--ng-muted, #55706B); font-style: italic; }
+.glance .none { color: var(--ng-muted, #55706B); }
+.glance .blockers { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+
+/* ---------- character tiles: one grid, every card the same size ---------- */
+.characters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: 0.9rem;
+    margin: 0.75rem 0;
+}
+
+.character {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
+    background: #F4FAF8;
+    border-radius: 14px;
+    padding: 0.75rem;
+}
+
+/* Cards are sized in em: 0.8rem makes every card exactly 5.6rem wide */
+.tile-card { font-size: 0.8rem; display: block; }
+
+.detail { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.detail h4 { margin: 0 0 0.1rem; font-size: 1.05rem; }
+/* Label on its own small line above the text, so the text gets the tile's full width */
+.detail p { display: flex; flex-direction: column; gap: 0.05rem; font-size: 0.93rem; margin: 0; line-height: 1.35; }
+.label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ng-muted, #55706B);
+}
+
+.outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.outcome { background: #E8F5F1; border-radius: 12px; padding: 0.9rem 1.1rem; }
+.outcome p { margin: 0; }
+
+.coup-btn {
+    border: 2px solid var(--ng-deep, #246B63);
+    background: transparent;
+    color: var(--ng-deep, #246B63);
+    border-radius: 999px;
+    padding: 0.5rem 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.coup-btn:hover, .coup-btn:focus-visible { background: var(--ng-pale, #D5EDE7); outline: none; }
+.coup-btn.primary { background: var(--ng-deep, #246B63); color: #FFFFFF; padding: 0.7rem 2rem; }
+.coup-btn.primary:hover, .coup-btn.primary:focus-visible { background: #1B524C; }

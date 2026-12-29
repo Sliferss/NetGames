@@ -1,0 +1,77 @@
+﻿.manage-header {
+    margin-bottom: 1.75rem;
+}
+
+    .manage-header p {
+        margin-bottom: 0;
+        color: var(--ng-muted);
+    }
+
+.manage-shell {
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+/* Section menu card */
+.manage-nav {
+    position: sticky;
+    top: 5rem; /* stays visible below the top bar */
+    padding: 0.75rem;
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+}
+
+    .manage-nav ::deep .nav {
+        gap: 0.2rem;
+    }
+
+    .manage-nav ::deep .nav-link {
+        padding: 0.6rem 0.9rem;
+        border-radius: 0.7rem;
+        background: none;
+        color: var(--ng-muted);
+        font-weight: 600;
+    }
+
+        .manage-nav ::deep .nav-link:hover {
+            background: var(--ng-bg);
+            color: var(--ng-deep);
+        }
+
+        .manage-nav ::deep .nav-link.active {
+            background: var(--ng-pale);
+            color: var(--ng-deep);
+        }
+
+/* Selected page card */
+.manage-content {
+    min-height: 20rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: #fff;
+    border: 1px solid var(--ng-pale);
+    border-radius: 1.25rem;
+}
+
+@media (max-width: 860px) {
+    .manage-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .manage-nav {
+        position: static;
+    }
+
+        /* Section menu becomes a horizontally scrolling row of tabs */
+        .manage-nav ::deep .nav {
+            flex-direction: row !important; /* overrides Bootstrap's flex-column utility */
+            flex-wrap: nowrap;
+            overflow-x: auto;
+        }
+
+        .manage-nav ::deep .nav-link {
+            white-space: nowrap;
+        }
+}

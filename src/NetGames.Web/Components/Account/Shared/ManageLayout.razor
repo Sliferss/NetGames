@@ -1,17 +1,17 @@
 ﻿@inherits LayoutComponentBase
 @layout NetGames.Web.Components.Layout.MainLayout
 
-<h1>Manage your account</h1>
+<header class="manage-header">
+    <h1>Account settings</h1>
+    <p>Manage your profile, password and sign-in security.</p>
+</header>
 
-<div>
-    <h2>Change your account settings</h2>
-    <hr />
-    <div class="row">
-        <div class="col-lg-3">
-            <ManageNavMenu />
-        </div>
-        <div class="col-lg-9">
-            @Body
-        </div>
-    </div>
+<div class="manage-shell">
+    <aside class="manage-nav" aria-label="Account settings sections">
+        <ManageNavMenu />
+    </aside>
+
+    <section class="manage-content">
+        @Body
+    </section>
 </div>

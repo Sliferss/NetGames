@@ -1,0 +1,39 @@
+﻿@* Line icons for navigation. They use the surrounding text colour (currentColor). *@
+<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    @if (Name == "dashboard")
+    {
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+    }
+    else if (Name == "games")
+    {
+        <path d="M7 7.5h10a4.5 4.5 0 0 1 4.5 4.5v2.2a3.3 3.3 0 0 1-5.9 2l-1.4-1.7H9.8l-1.4 1.7a3.3 3.3 0 0 1-5.9-2V12A4.5 4.5 0 0 1 7 7.5z" />
+        <path d="M7.5 10.5v3.5M5.75 12.25h3.5" />
+        <circle cx="15.8" cy="11" r="0.9" fill="currentColor" stroke="none" />
+        <circle cx="17.8" cy="13" r="0.9" fill="currentColor" stroke="none" />
+    }
+    else if (Name == "leaderboards")
+    {
+        <path d="M7 4h10v5a5 5 0 0 1-10 0z" />
+        <path d="M7 6H4.5v1.5A3.5 3.5 0 0 0 8 11M17 6h2.5v1.5A3.5 3.5 0 0 1 16 11" />
+        <path d="M12 14v3.5M8.5 20h7" />
+    }
+    else if (Name == "account")
+    {
+        <circle cx="12" cy="8" r="3.75" />
+        <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+    }
+    else if (Name == "logout")
+    {
+        <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />
+        <path d="M9 16l-4-4 4-4M5 12h10" />
+    }
+</svg>
+
+@code {
+    /// <summary>One of: dashboard, games, leaderboards, account, logout.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+}

@@ -1,6 +1,9 @@
 @* The game table once the host has started: every player in one row (in turn order, you included),
    then the decision and the game log. It renders from a CoupView snapshot, which only ever contains
-   your own face-down cards. *@
+   your own face-down cards. Sound effects play from CoupBoard.razor.js. *@
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
 
 @if (view is null || meView is null)
 {
@@ -15,6 +18,21 @@ else
                 <span class="court">Court deck: @view.CourtCount cards</span>
             </div>
             <div class="bar-buttons">
+                <button type="button" class="coup-btn small sound @(muted ? "off" : "")" @onclick="ToggleMuteAsync"
+                        aria-pressed="@(muted ? "false" : "true")" title="@(muted ? "Turn sound on" : "Turn sound off")">
+                    <svg viewBox="0 0 24 24" width="1.1em" height="1.1em" aria-hidden="true" focusable="false">
+                        <path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor" />
+                        @if (muted)
+                        {
+                            <path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+                        }
+                        else
+                        {
+                            <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" />
+                        }
+                    </svg>
+                    @(muted ? "Sound off" : "Sound on")
+                </button>
                 <button type="button" class="coup-btn small" @onclick="OnShowRules">How to play</button>
                 @if (view.Phase != CoupPhase.Finished)
                 {
@@ -125,8 +143,10 @@ else
     /// <summary>Takes a fresh snapshot. If the game has moved on, clears any half-made choice.</summary>
     private void Refresh()
     {
+        var before = view;
         view = Table.ViewFor(Me.Id);
         meView = view?.Player(Me.Id);
+        QueueSound(DetectSound(before, view));
 
         var key = view is null ? null : $"{view.Phase}|{view.CurrentPlayerId}|{view.Log.Count}";
         if (key != lastKey)
@@ -136,6 +156,93 @@ else
             keep.Clear();
         }
     }
+
+    // ------------------------------------------------------------------ sound effects
+
+    private IJSObjectReference? sounds;
+    private bool muted;
+    private string? pendingSound;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            sounds = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/NetGames.Games.Coup/Components/CoupBoard.razor.js");
+            muted = await sounds.InvokeAsync<bool>("isMuted");
+            StateHasChanged(); // show the saved mute setting on the button
+            return;
+        }
+
+        // JavaScript can only be called after rendering, so sounds found in Refresh wait here.
+        if (pendingSound is { } sound && sounds is not null)
+        {
+            pendingSound = null;
+            await sounds.InvokeVoidAsync("playSound", sound);
+        }
+    }
+
+    /// <summary>
+    /// Compares the snapshot before and after a change to see what just happened to this player.
+    /// Only the most important event plays: winning or losing beats losing a card, which beats a kill, then coins.
+    /// </summary>
+    private string? DetectSound(CoupView? before, CoupView? after)
+    {
+        var meBefore = before?.Player(Me.Id);
+        var meAfter = after?.Player(Me.Id);
+        if (before is null || after is null || meBefore is null || meAfter is null) return null;
+
+        // The game just ended
+        if (before.Phase != CoupPhase.Finished && after.Phase == CoupPhase.Finished)
+            return after.WinnerId == Me.Id ? "win" : meBefore.IsOut ? null : "lose"; // already heard "lose" when knocked out
+
+        // Knocked out, or lost one card
+        if (!meBefore.IsOut && meAfter.IsOut) return "lose";
+        if (meAfter.Revealed.Count > meBefore.Revealed.Count) return "loseCard";
+
+        // A rival lost a card because of you: on your turn (Coup, assassination, a failed challenge)
+        // or because they challenged your block and lost. Players who leave don't count.
+        var causedByMe = before.CurrentPlayerId == Me.Id || before.BlockerId == Me.Id;
+        var rivalLostCard = after.Players.Any(p =>
+            p.Id != Me.Id && !p.HasLeft && p.Revealed.Count > (before.Player(p.Id)?.Revealed.Count ?? 0));
+        if (causedByMe && rivalLostCard) return "kill";
+
+        // Income, Foreign Aid, Tax, stealing, or a refund
+        if (meAfter.Coins > meBefore.Coins) return "coins";
+
+        return null;
+    }
+
+    private void QueueSound(string? sound)
+    {
+        if (sound is null) return;
+        if (pendingSound is null || Rank(sound) > Rank(pendingSound)) pendingSound = sound;
+
+        static int Rank(string s) => s switch { "win" or "lose" => 4, "loseCard" => 3, "kill" => 2, _ => 1 };
+    }
+
+    private async Task ToggleMuteAsync()
+    {
+        muted = !muted;
+        if (sounds is null) return;
+
+        await sounds.InvokeVoidAsync("setMuted", muted);
+        if (!muted) await sounds.InvokeVoidAsync("playSound", "coins"); // a quick preview
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (sounds is null) return;
+        try
+        {
+            await sounds.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab has closed: nothing to tidy up.
+        }
+    }
+
+    // ------------------------------------------------------------------ state
 
     private bool MyTurn => view is { Phase: CoupPhase.ChooseAction } && view.CurrentPlayerId == Me.Id;
     private bool WaitingOnMe => view?.IsWaitingOn(Me.Id) == true;

@@ -1,0 +1,58 @@
+@* One playing card. With no Card it shows the back. Sizes are in em, so a parent can scale it with font-size. *@
+
+@if (OnClick.HasDelegate)
+{
+    <button type="button" class="@CssClass" title="@Title" @onclick="OnClick" disabled="@Disabled"
+            aria-pressed="@(Selected ? "true" : "false")" data-card="@Card?.Id">
+        @Face
+    </button>
+}
+else
+{
+    <div class="@CssClass" title="@Title" data-card="@Card?.Id">
+        @Face
+    </div>
+}
+
+@code {
+    [Parameter] public Card? Card { get; set; }
+
+    /// <summary>"sm" on the table, "md" in a reveal, "hand" in your hand, "lg" on the menu.</summary>
+    [Parameter] public string Size { get; set; } = "md";
+
+    [Parameter] public bool Selected { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+
+    /// <summary>Highlight a card that didn't match its claim (when a Cheat call is revealed).</summary>
+    [Parameter] public bool Wrong { get; set; }
+
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private string CssClass => string.Join(' ', new[]
+    {
+        "pcard",
+        Size,
+        Card is { } c ? (c.IsRed ? "face red" : "face black") : "back",
+        Selected ? "selected" : null,
+        Wrong ? "wrong" : null,
+        OnClick.HasDelegate ? "clickable" : null
+    }.Where(x => x is not null));
+
+    private string Title => Card is { } c ? $"{CheatRules.Name(c.Rank)} of {c.Suit}" : "Face-down card";
+
+    private RenderFragment Face => __builder =>
+    {
+        if (Card is { } card)
+        {
+            var rank = CheatRules.Short(card.Rank);
+            var suit = CheatRules.Symbol(card.Suit);
+            <span class="corner top"><span class="r">@rank</span><span class="s">@suit</span></span>
+            <span class="pip">@suit</span>
+            <span class="corner bottom"><span class="r">@rank</span><span class="s">@suit</span></span>
+        }
+        else
+        {
+            <span class="back-mark">?</span>
+        }
+    };
+}

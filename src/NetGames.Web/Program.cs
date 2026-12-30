@@ -12,6 +12,7 @@ using NetGames.Games.Abstractions;
 using NetGames.Games.GuessTheNumber;
 using NetGames.Games.TicTacToe;
 using NetGames.Games.Coup;
+using NetGames.Games.Cheat;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +60,7 @@ builder.Services.AddScoped<CurrentPlayer>();
 builder.Services.AddGame<GuessTheNumberModule>();
 builder.Services.AddGame<TicTacToeModule>();
 builder.Services.AddGame<CoupModule>();
+builder.Services.AddGame<CheatModule>();
 
 // ---------- HTTP pipeline ----------
 var app = builder.Build();

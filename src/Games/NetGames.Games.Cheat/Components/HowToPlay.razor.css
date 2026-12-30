@@ -1,0 +1,70 @@
+.how-to-play {
+    max-width: 62rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: #1E2F2C;
+}
+
+.top, .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bottom { justify-content: center; }
+
+h2 { margin: 0; color: var(--ng-deep, #246B63); font-weight: 700; }
+h3 { margin: 0 0 0.6rem; color: var(--ng-deep, #246B63); font-size: 1.25rem; font-weight: 700; }
+h4 { margin: 0 0 0.25rem; color: var(--ng-deep, #246B63); font-size: 1.05rem; font-weight: 700; }
+p { margin: 0 0 0.5rem; line-height: 1.5; }
+ul { margin: 0 0 0.5rem; padding-left: 1.25rem; line-height: 1.6; }
+
+section {
+    background: #FBFDFC;
+    border: 1px solid var(--ng-pale, #D5EDE7);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+}
+
+.goal { background: var(--ng-pale, #D5EDE7); border-color: var(--ng-pale, #D5EDE7); }
+
+.note { color: var(--ng-muted, #55706B); font-size: 0.95rem; margin-top: 0.5rem; }
+
+.outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.outcome { background: #E8F5F1; border-radius: 12px; padding: 0.9rem 1.1rem; }
+.outcome p { margin: 0; }
+
+.cheat-btn {
+    border: 2px solid var(--ng-deep, #246B63);
+    background: transparent;
+    color: var(--ng-deep, #246B63);
+    border-radius: 999px;
+    padding: 0.5rem 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cheat-btn:hover, .cheat-btn:focus-visible { background: var(--ng-pale, #D5EDE7); outline: none; }
+.cheat-btn.primary { background: var(--ng-deep, #246B63); color: #FFFFFF; padding: 0.7rem 2rem; }
+.cheat-btn.primary:hover, .cheat-btn.primary:focus-visible { background: #1B524C; }
+
+/* ---------- Cheat extras ---------- */
+.decks { display: inline-block; margin: 0.15rem 0.4rem 0 0; padding: 0.1rem 0.6rem; border-radius: 999px; background: var(--ng-pale, #D5EDE7); }
+.steps { margin: 0 0 0.75rem; padding-left: 1.4rem; line-height: 1.6; }
+.steps li { margin-bottom: 0.35rem; }
+.example { background: #E8F5F1; border-radius: 12px; padding: 0.75rem 1rem; }
+.example .label {
+    display: inline-block;
+    margin-right: 0.5rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ng-muted, #55706B);
+}
+.outcome.bad { background: #FBEDEF; }
+.outcome.bad h4 { color: #9C1F35; }
+.outcome.good h4 { color: var(--ng-deep, #246B63); }

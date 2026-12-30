@@ -1,0 +1,227 @@
+/* Fills the window below the site header. --cheat-height is set by CheatGame.razor.js;
+   the calc is a fallback for the moment before the script runs. */
+.cheat {
+    color: #1E2F2C;
+    height: var(--cheat-height, calc(100dvh - 12rem));
+    min-height: 26rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.screen {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Long screens (rules, a busy lobby) scroll inside the game instead of moving the page */
+.screen.scroll { overflow-y: auto; padding-right: 0.25rem; }
+.board-screen { overflow: hidden; }
+
+/* ---------- menu ---------- */
+/* Everything is sized from the window height (vh), so the menu always fits without scrolling. */
+.menu {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: clamp(0.25rem, 1.4vh, 0.75rem);
+    padding: clamp(0.75rem, 3vh, 2.5rem) 1rem;
+    border-radius: 28px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(168, 220, 210, 0.55), transparent 60%),
+        linear-gradient(180deg, #FBFDFC 0%, #E8F5F1 100%);
+    border: 2px solid var(--ng-pale, #D5EDE7);
+}
+
+/* The cards are sized in em, so this font-size scales the whole fan with the window */
+.fan {
+    display: flex;
+    justify-content: center;
+    font-size: clamp(0.4rem, 1.8vh, 1rem);
+    height: 15em;
+    flex-shrink: 0;
+}
+
+/* Fan the three cards out like a hand. The cards are their own component,
+   so each sits in a span this component can style. */
+.fan-card { display: block; position: relative; }
+.fan-card:nth-child(1) { transform: rotate(-14deg) translate(2.2em, 1em); }
+.fan-card:nth-child(2) { transform: translateY(-0.6em); z-index: 1; }
+.fan-card:nth-child(3) { transform: rotate(14deg) translate(-2.2em, 1em); }
+
+.menu h1 {
+    margin: 0;
+    font-size: clamp(2rem, 8vh, 5rem);
+    line-height: 1.05;
+    font-weight: 800;
+    letter-spacing: 0.35em;
+    padding-left: 0.35em; /* balances the letter spacing so the word looks centred */
+    text-transform: uppercase;
+    color: var(--ng-deep, #246B63);
+}
+
+.tagline { margin: 0; font-size: clamp(1rem, 2.2vh, 1.2rem); max-width: 32rem; }
+.meta { margin: 0; color: var(--ng-muted, #55706B); }
+
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.4rem, 1.2vh, 0.75rem);
+    width: min(100%, 18rem);
+    margin-top: clamp(0.25rem, 1.5vh, 1rem);
+}
+
+.menu-buttons .cheat-btn { justify-content: center; }
+
+/* ---------- lobby ---------- */
+.lobby, .waiting-room, .closed {
+    width: min(100%, 52rem);
+    margin: 0 auto;
+    gap: 1rem;
+}
+
+.lobby-head { display: flex; align-items: center; gap: 1rem; }
+h2 { margin: 0; color: var(--ng-deep, #246B63); font-weight: 700; }
+h3 { margin: 0; color: var(--ng-deep, #246B63); font-weight: 700; font-size: 1.2rem; }
+
+.host-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    background: var(--ng-pale, #D5EDE7);
+    border-radius: 18px;
+    padding: 1.2rem 1.4rem;
+}
+
+.host-card p { margin: 0.25rem 0 0; color: #2C4541; }
+.section-title { margin-top: 0.5rem; }
+.message { margin: 0; color: #9C1F35; font-weight: 700; }
+.empty { color: var(--ng-muted, #55706B); background: #FBFDFC; border: 2px dashed var(--ng-pale, #D5EDE7); border-radius: 14px; padding: 1.25rem; text-align: center; margin: 0; }
+
+.tables { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+
+.table-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1rem;
+    background: #FBFDFC;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 16px;
+    padding: 0.75rem 1rem;
+}
+
+.table-info { display: flex; flex-direction: column; min-width: 0; }
+.names { color: var(--ng-muted, #55706B); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.seat-dots { display: inline-flex; align-items: center; gap: 0.25rem; }
+.dot { width: 0.65rem; height: 0.65rem; border-radius: 50%; border: 2px solid var(--ng-teal, #378F83); }
+.dot.taken { background: var(--ng-teal, #378F83); }
+.count { margin-left: 0.4rem; font-weight: 700; color: var(--ng-deep, #246B63); font-size: 0.9rem; }
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--ng-deep, #246B63);
+    color: #FFFFFF;
+    font-weight: 700;
+}
+
+/* ---------- waiting room ---------- */
+.waiting-room header p { margin: 0.25rem 0 0; color: var(--ng-muted, #55706B); }
+
+.seats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: 0.6rem;
+}
+
+.seat {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    border-radius: 14px;
+    padding: 0.7rem 0.9rem;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    background: #FBFDFC;
+}
+
+.seat-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seat.empty { border-style: dashed; color: var(--ng-muted, #55706B); background: transparent; }
+.seat.empty .avatar { background: transparent; border: 2px dashed var(--ng-mint, #A8DCD2); color: var(--ng-muted, #55706B); }
+
+.badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: var(--ng-pale, #D5EDE7);
+    color: var(--ng-deep, #246B63);
+}
+.badge.you { background: var(--ng-deep, #246B63); color: #FFFFFF; }
+
+/* How many decks */
+.deck-note { display: flex; align-items: baseline; gap: 0.5rem; margin: 0; font-weight: 700; color: var(--ng-deep, #246B63); }
+.deck-count { font-size: 1.8rem; }
+
+.waiting-actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0.5rem 0; }
+.hint { color: var(--ng-muted, #55706B); }
+.waiting-foot { display: flex; gap: 0.6rem; justify-content: flex-end; }
+
+.closed { align-items: flex-start; }
+.closed p { margin: 0; }
+
+/* ---------- rules pop-up ---------- */
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(28, 43, 41, 0.55);
+    display: flex;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow-y: auto;
+}
+
+.overlay-panel {
+    background: var(--ng-bg, #F4FAF8);
+    border-radius: 24px;
+    padding: 1.5rem;
+    width: min(100%, 66rem);
+    height: fit-content;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- buttons ---------- */
+.cheat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border: 2px solid var(--ng-deep, #246B63);
+    background: transparent;
+    color: var(--ng-deep, #246B63);
+    border-radius: 999px;
+    padding: 0.55rem 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.cheat-btn:hover:not(:disabled), .cheat-btn:focus-visible { background: #E8F5F1; outline: none; }
+.cheat-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cheat-btn.big { padding: clamp(0.5rem, 1.4vh, 0.8rem) 2rem; font-size: 1.1rem; }
+.cheat-btn.small { padding: 0.35rem 0.95rem; font-size: 0.9rem; }
+.cheat-btn.primary { background: var(--ng-deep, #246B63); color: #FFFFFF; }
+.cheat-btn.primary:hover:not(:disabled) { background: #1B524C; }
+.cheat-btn.danger { border-color: #B3263E; color: #9C1F35; }
+.cheat-btn.danger:hover:not(:disabled) { background: #FBEDEF; }

@@ -1,0 +1,90 @@
+@* The rules of Cheat. Used from the menu and as a pop-up during a game. *@
+
+<article class="how-to-play">
+    <header class="top">
+        <h2>How to play Cheat</h2>
+        <button type="button" class="cheat-btn" @onclick="OnBack">@BackText</button>
+    </header>
+
+    <section class="goal">
+        <h3>The goal</h3>
+        <p><strong>Be the first to get rid of all your cards</strong>, and survive any challenge to your last play.</p>
+    </section>
+
+    <section>
+        <h3>Setting up</h3>
+        <ul>
+            <li>Every card is dealt out, so hands can differ by one card.</li>
+            <li>
+                One deck is used for every 5 players:
+                <span class="decks"><strong>2–5</strong> players: 1 deck</span>
+                <span class="decks"><strong>6–10</strong>: 2 decks</span>
+                <span class="decks"><strong>11–15</strong>: 3 decks</span>
+            </li>
+            <li>Your hand is shown at the bottom of the table, sorted from Ace to King.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>Your turn</h3>
+        <ol class="steps">
+            <li><strong>Pick 1 to 4 cards</strong> from your hand by clicking them.</li>
+            <li>
+                <strong>Say what they are.</strong> The first player of a round can call any rank.
+                After that, each play must claim one rank <strong>below</strong>, the <strong>same</strong>, or one
+                <strong>above</strong> the last claim. Ace and King wrap round, so after a King you can claim an Ace.
+            </li>
+            <li><strong>Play them face down.</strong> Nobody sees them, so you can tell the truth, or not.</li>
+        </ol>
+        <div class="example">
+            <span class="label">Example</span>
+            The last claim was <strong>Sevens</strong>. You may claim Sixes, Sevens or Eights,
+            and you can put down any cards you like while you say it.
+        </div>
+    </section>
+
+    <section>
+        <h3>Calling Cheat</h3>
+        <p>
+            Anyone except the player who just played can call <strong>Cheat</strong>, until the next player plays.
+            The next player has to wait 3 seconds, so everyone gets a fair chance.
+        </p>
+        <div class="outcomes">
+            <div class="outcome bad">
+                <h4>Any card was wrong</h4>
+                <p>The player who lied picks up the whole pile.</p>
+            </div>
+            <div class="outcome good">
+                <h4>Every card was right</h4>
+                <p>The player who called Cheat picks up the whole pile.</p>
+            </div>
+        </div>
+        <p class="note">After a Cheat call the pile is empty, and the next player starts a new round by calling any rank.</p>
+    </section>
+
+    <section>
+        <h3>Winning</h3>
+        <p>
+            When you play your last cards, everyone else must either <strong>allow it</strong> or <strong>call Cheat</strong>.
+            If nobody calls, or you were telling the truth, you win. If you lied, you pick up the pile and play goes on.
+        </p>
+    </section>
+
+    <section class="online">
+        <h3>Playing here</h3>
+        <ul>
+            <li>Players sit round the table in turn order. The glowing seat is whoever's turn it is.</li>
+            <li>Each seat shows how many cards that player is holding.</li>
+            <li>Leaving a game counts as a loss, and your cards leave with you.</li>
+        </ul>
+    </section>
+
+    <footer class="bottom">
+        <button type="button" class="cheat-btn primary" @onclick="OnBack">@BackText</button>
+    </footer>
+</article>
+
+@code {
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public string BackText { get; set; } = "Back";
+}

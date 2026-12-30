@@ -7,6 +7,7 @@
     <ProjectReference Include="..\Games\NetGames.Games.GuessTheNumber\NetGames.Games.GuessTheNumber.csproj" />
     <ProjectReference Include="..\Games\NetGames.Games.TicTacToe\NetGames.Games.TicTacToe.csproj" />
     <ProjectReference Include="..\Games\NetGames.Games.Coup\NetGames.Games.Coup.csproj" />
+    <ProjectReference Include="..\Games\NetGames.Games.Cheat\NetGames.Games.Cheat.csproj" />
   </ItemGroup>
 
   <ItemGroup>

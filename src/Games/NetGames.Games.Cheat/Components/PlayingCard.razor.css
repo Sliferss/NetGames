@@ -1,0 +1,91 @@
+/* Sizes are in em, so a parent can scale whole cards by setting font-size. */
+.pcard {
+    position: relative;
+    display: inline-block;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: 4.2em;
+    height: 6em;
+    border-radius: 0.5em;
+    border: 1px solid rgba(30, 47, 44, 0.25);
+    background: #FFFDF8;
+    box-shadow: 0 2px 6px rgba(20, 40, 36, 0.2);
+    font: inherit;
+    padding: 0;
+    color: #1E2F2C;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+    user-select: none;
+}
+
+/* Sizes */
+.sm { font-size: 0.55em; }
+.md { font-size: 0.9em; }
+.hand { font-size: 1em; }
+.lg { font-size: 2.1em; }
+
+/* Face */
+.red { color: #C0262D; }
+.black { color: #1E2F2C; }
+
+.corner {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-weight: 700;
+}
+
+.corner .r { font-size: 1.05em; }
+.corner .s { font-size: 0.85em; }
+.top { top: 0.3em; left: 0.35em; }
+.bottom { bottom: 0.3em; right: 0.35em; transform: rotate(180deg); }
+
+.pip {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: 2.2em;
+    line-height: 1;
+}
+
+/* Back */
+.back {
+    border: 0.18em solid #FFFDF8;
+    background:
+        repeating-linear-gradient(45deg, rgba(168, 220, 210, 0.22) 0 0.3em, transparent 0.3em 0.7em),
+        repeating-linear-gradient(-45deg, rgba(168, 220, 210, 0.22) 0 0.3em, transparent 0.3em 0.7em),
+        #246B63;
+}
+
+.back-mark {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1.8em;
+    height: 1.8em;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 0.12em solid #A8DCD2;
+    background: #1B524C;
+    color: #A8DCD2;
+    font-weight: 700;
+    font-size: 0.9em;
+}
+
+/* In your hand */
+button.pcard { cursor: pointer; }
+button.pcard:hover:not(:disabled), button.pcard:focus-visible { transform: translateY(-0.4em); outline: none; box-shadow: 0 8px 16px rgba(20, 40, 36, 0.25); }
+button.pcard:disabled { cursor: default; }
+
+.selected {
+    transform: translateY(-1em);
+    box-shadow: 0 0 0 0.18em #D9A93A, 0 10px 18px rgba(20, 40, 36, 0.3);
+}
+
+button.pcard.selected:hover:not(:disabled) { transform: translateY(-1.1em); }
+
+/* A card that didn't match the claim */
+.wrong { box-shadow: 0 0 0 0.2em #C0262D, 0 6px 14px rgba(192, 38, 45, 0.35); }

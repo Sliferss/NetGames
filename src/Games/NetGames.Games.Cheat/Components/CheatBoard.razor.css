@@ -1,0 +1,625 @@
+/* The board fills the height CheatGame gives it: the round table takes what's left after the bar and your hand. */
+.board {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.4rem, 1vh, 0.8rem);
+    color: #1E2F2C;
+}
+
+.loading {
+    color: var(--ng-muted, #55706B);
+    text-align: center;
+    padding: 3rem 0;
+}
+
+/* ---------- top bar ---------- */
+.bar, .confirm, .hand-area {
+    flex-shrink: 0;
+}
+
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.bar-info, .bar-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.chip {
+    background: var(--ng-pale, #D5EDE7);
+    color: var(--ng-deep, #246B63);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+}
+
+.confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    background: #FBEDEF;
+    border: 2px solid #B3263E;
+    border-radius: 14px;
+    padding: 0.8rem 1.1rem;
+}
+
+    .confirm p {
+        margin: 0;
+    }
+
+.buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* ---------- arena: table + log ---------- */
+.arena {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 15rem;
+    gap: 0.8rem;
+}
+
+@media (max-width: 950px) {
+    .arena {
+        grid-template-columns: 1fr;
+    }
+
+    .log {
+        display: none;
+    }
+}
+
+.table-wrap {
+    --seat-scale: 1;
+    position: relative;
+    min-height: 0;
+}
+
+/* The oval table */
+.felt {
+    position: absolute;
+    inset: 11% 9%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 40%, #2E8577 0%, #246B63 55%, #1B524C 100%);
+    border: clamp(6px, 1vw, 12px) solid #8A6A45;
+    box-shadow: inset 0 0 0 3px rgba(168, 220, 210, 0.35), 0 10px 30px rgba(20, 40, 36, 0.25);
+    display: grid;
+    place-items: center;
+}
+
+/* The claim, text and buttons sit in the exact middle of the table.
+   The pile is pinned just to their left, so it never pushes them off-centre. */
+.center {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #F1FAF7;
+    text-align: center;
+    max-width: 56%;
+}
+
+.pile-col {
+    position: absolute;
+    right: calc(100% + clamp(1rem, 2.5vw, 2rem));
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.15rem, 0.7vh, 0.4rem);
+    min-width: 0;
+}
+
+.center p {
+    margin: 0;
+}
+
+/* The pile in the middle */
+.pile {
+    position: relative;
+    width: 3.4rem;
+    height: 4.8rem;
+    font-size: clamp(0.7rem, 1.6vh, 1rem);
+}
+
+.pile-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 0.4rem;
+    border: 2px solid #FFFDF8;
+    background: repeating-linear-gradient(45deg, rgba(168, 220, 210, 0.22) 0 4px, transparent 4px 10px), repeating-linear-gradient(-45deg, rgba(168, 220, 210, 0.22) 0 4px, transparent 4px 10px), #1B524C;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+}
+
+.pile-empty {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border: 2px dashed rgba(168, 220, 210, 0.6);
+    border-radius: 0.4rem;
+    font-size: 0.75rem;
+    color: #A8DCD2;
+}
+
+.pile-count {
+    font-size: 0.85rem;
+    color: #D5EDE7;
+}
+
+.claim-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #A8DCD2;
+}
+
+.claim-now {
+    font-size: clamp(1.3rem, 3.4vh, 2rem);
+    font-weight: 800;
+    letter-spacing: 0.02em;
+}
+
+    .claim-now.new-round {
+        color: #F3D98B;
+    }
+
+.claim-next {
+    font-size: 0.85rem;
+    color: #D5EDE7;
+}
+
+.last-play {
+    font-size: 0.9rem;
+    background: rgba(0, 0, 0, 0.18);
+    border-radius: 999px;
+    padding: 0.2rem 0.8rem;
+}
+
+.final {
+    font-weight: 700;
+    color: #F3D98B;
+}
+
+.waiting {
+    font-size: 0.85rem;
+    color: #D5EDE7;
+    font-style: italic;
+}
+
+.center-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    min-height: 0;
+}
+
+/* The big red button */
+.cheat-call {
+    border: 3px solid #FFFDF8;
+    background: radial-gradient(circle at 40% 35%, #E2414B, #B3263E 70%);
+    color: #FFFFFF;
+    font-weight: 900;
+    font-size: clamp(1rem, 2.4vh, 1.35rem);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    padding: 0.5rem 1.6rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    animation: pulse 1.6s ease-in-out infinite;
+}
+
+    .cheat-call:hover:not(:disabled), .cheat-call:focus-visible {
+        transform: scale(1.05);
+        outline: none;
+    }
+
+    .cheat-call:disabled {
+        opacity: 0.6;
+        animation: none;
+    }
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 0 0 rgba(226, 65, 75, 0.55);
+    }
+
+    50% {
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3), 0 0 0 10px rgba(226, 65, 75, 0);
+    }
+}
+
+/* What a Cheat call revealed */
+.reveal {
+    background: rgba(255, 253, 248, 0.95);
+    color: #1E2F2C;
+    border-radius: 14px;
+    padding: 0.5rem 0.8rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    animation: pop 0.35s ease-out both;
+}
+
+    .reveal.lie {
+        box-shadow: 0 0 0 3px #C0262D;
+    }
+
+    .reveal.truth {
+        box-shadow: 0 0 0 3px #378F83;
+    }
+
+.reveal-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+.reveal-cards {
+    display: flex;
+    gap: 0.3rem;
+    font-size: clamp(0.8rem, 1.6vh, 1.1rem);
+}
+
+.reveal-result {
+    font-size: 0.85rem;
+}
+
+@keyframes pop {
+    from {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* Result */
+.result {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+    .result h3 {
+        margin: 0;
+        font-size: clamp(1.6rem, 4vh, 2.4rem);
+        color: #F3D98B;
+    }
+
+/* ---------- seats round the table ---------- */
+.seat {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(var(--seat-scale));
+    width: 8.5rem;
+    background: #FBFDFC;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 14px;
+    padding: 0.4rem 0.55rem 0.45rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* everything in the seat is centred */
+    text-align: center;
+    gap: 0.15rem;
+    box-shadow: 0 4px 12px rgba(20, 40, 36, 0.12);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    z-index: 1;
+}
+
+    .seat.mine {
+        background: var(--ng-pale, #D5EDE7);
+    }
+
+    .seat.turn {
+        border-color: #F3D98B;
+        box-shadow: 0 0 0 4px rgba(217, 169, 58, 0.45), 0 4px 12px rgba(20, 40, 36, 0.18);
+    }
+
+    .seat.thinking {
+        border-color: var(--ng-teal, #378F83);
+    }
+
+    .seat.winner {
+        border-color: #D9A93A;
+        box-shadow: 0 0 0 4px #F3D98B;
+    }
+
+    .seat.left {
+        opacity: 0.45;
+    }
+
+.seat-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--ng-deep, #246B63);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+
+.seat-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.seat-count {
+    font-size: 0.8rem;
+    color: var(--ng-muted, #55706B);
+}
+
+    .seat-count strong {
+        font-size: 1.1rem;
+        color: #1E2F2C;
+    }
+/* The mini cards overlap by 0.4rem; the padding balances that so the fan sits in the middle */
+.seat-fan {
+    display: flex;
+    justify-content: center;
+    height: 1.4rem;
+    padding-left: 0.4rem;
+}
+
+.mini-back {
+    width: 0.95rem;
+    height: 1.35rem;
+    margin-left: -0.4rem;
+    border-radius: 3px;
+    border: 1.5px solid #FFFDF8;
+    background: #246B63;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    transform-origin: 50% 100%;
+}
+
+.seat-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--ng-deep, #246B63);
+}
+
+/* ---------- log ---------- */
+.log {
+    background: #1C2B29;
+    color: #E3F1ED;
+    border-radius: 16px;
+    padding: 0.8rem 0.9rem;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+    .log h3 {
+        margin: 0 0 0.4rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #A8DCD2;
+    }
+
+    .log ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .log li {
+        font-size: 0.82rem;
+        line-height: 1.35;
+        padding-bottom: 0.35rem;
+        border-bottom: 1px solid rgba(168, 220, 210, 0.15);
+    }
+
+        .log li:first-child {
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+
+/* ---------- your hand ---------- */
+.hand-area {
+    background: var(--ng-pale, #D5EDE7);
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    border-radius: 18px;
+    padding: 0.55rem 0.9rem 0.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+    .hand-area.my-turn {
+        border-color: #D9A93A;
+    }
+
+.hand-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+}
+
+.hand-title {
+    margin-right: auto;
+}
+
+.your-turn {
+    margin-left: 0.6rem;
+    color: #8A6100;
+    font-weight: 700;
+}
+
+.claim-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+}
+
+.picker-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--ng-muted, #55706B);
+    margin-right: 0.2rem;
+}
+
+.rank-btn {
+    min-width: 2.1rem;
+    height: 2.1rem;
+    padding: 0 0.4rem;
+    border: 2px solid var(--ng-teal, #378F83);
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: var(--ng-deep, #246B63);
+    font-weight: 800;
+    cursor: pointer;
+}
+
+    .rank-btn:hover, .rank-btn:focus-visible {
+        background: #E8F5F1;
+        outline: none;
+    }
+
+    .rank-btn.chosen {
+        background: var(--ng-deep, #246B63);
+        border-color: var(--ng-deep, #246B63);
+        color: #FFFFFF;
+    }
+
+/* Cards overlap more as the hand grows (see Overlap in the code) */
+.hand {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 1.1em 0.5rem 0.2rem 1rem;
+    font-size: clamp(0.72rem, 1.9vh, 1.1rem);
+    overflow-x: auto;
+    overflow-y: visible;
+}
+
+    /* ::deep reaches into PlayingCard, which is a child component with its own styles */
+    .hand ::deep .pcard + .pcard {
+        margin-left: var(--overlap);
+    }
+
+/* ---------- buttons ---------- */
+.cheat-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2px solid var(--ng-deep, #246B63);
+    background: transparent;
+    color: var(--ng-deep, #246B63);
+    border-radius: 999px;
+    padding: 0.5rem 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .cheat-btn:hover:not(:disabled), .cheat-btn:focus-visible {
+        background: #E8F5F1;
+        outline: none;
+    }
+
+    .cheat-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .cheat-btn.small {
+        padding: 0.3rem 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    .cheat-btn.primary {
+        background: var(--ng-deep, #246B63);
+        color: #FFFFFF;
+    }
+
+        .cheat-btn.primary:hover:not(:disabled) {
+            background: #1B524C;
+        }
+
+    .cheat-btn.danger {
+        border-color: #B3263E;
+        color: #9C1F35;
+    }
+
+    .cheat-btn.danger-solid {
+        background: #B3263E;
+        border-color: #B3263E;
+        color: #FFFFFF;
+    }
+
+    .cheat-btn.sound.off {
+        color: var(--ng-muted, #55706B);
+        border-color: var(--ng-pale, #D5EDE7);
+    }
+
+.play-btn {
+    min-width: 15rem;
+    justify-content: center;
+}
+
+.center .cheat-btn.primary {
+    border-color: #FFFDF8;
+}
+
+/* Short windows: smaller seats, so they stay clear of the middle of the table */
+@media (max-height: 820px) {
+    .seat {
+        transform: translate(-50%, -50%) scale(calc(var(--seat-scale) * 0.82));
+    }
+
+    .claim-next:not(.who) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cheat-call, .reveal {
+        animation: none;
+    }
+}

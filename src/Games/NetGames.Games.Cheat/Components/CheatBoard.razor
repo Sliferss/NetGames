@@ -1,0 +1,498 @@
+@* The game: players sit round an oval table in turn order (you at the bottom), the pile and the current
+   claim sit in the middle, and your sorted hand is underneath. It renders from a CheatView snapshot,
+   which only ever holds your own cards. Animations and sounds run in CheatBoard.razor.js. *@
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (view is null || meView is null)
+{
+    <p class="loading">Shuffling the deck…</p>
+}
+else
+{
+    var seats = SeatsFromMe();
+    <div class="board">
+        <header class="bar">
+            <div class="bar-info">
+                <span class="chip">@view.Decks @(view.Decks == 1 ? "deck" : "decks")</span>
+                <span class="chip">@view.Players.Count(p => !p.HasLeft) players</span>
+            </div>
+            <div class="bar-buttons">
+                <button type="button" class="cheat-btn small sound @(muted ? "off" : "")" @onclick="ToggleMuteAsync"
+                        aria-pressed="@(muted ? "false" : "true")">
+                    @(muted ? "Sound off" : "Sound on")
+                </button>
+                <button type="button" class="cheat-btn small" @onclick="OnShowRules">How to play</button>
+                @if (view.Phase != CheatPhase.Finished)
+                {
+                    <button type="button" class="cheat-btn small danger" @onclick="() => confirmLeave = true">Leave game</button>
+                }
+            </div>
+        </header>
+
+        @if (confirmLeave)
+        {
+            <div class="confirm" role="alertdialog" aria-label="Leave the game?">
+                <p><strong>Leave the game?</strong> It counts as a loss, and your cards leave with you.</p>
+                <div class="buttons">
+                    <button type="button" class="cheat-btn danger-solid" disabled="@busy" @onclick="LeaveAsync">Leave game</button>
+                    <button type="button" class="cheat-btn" @onclick="() => confirmLeave = false">Stay</button>
+                </div>
+            </div>
+        }
+
+        <div class="arena">
+            <div class="table-wrap" style="--seat-scale:@(seats.Count <= 6 ? "1" : seats.Count <= 10 ? "0.85" : "0.72")">
+                <div class="felt">
+                    <div class="center" aria-live="polite">
+                        @Middle
+                    </div>
+                </div>
+
+                @for (var i = 0; i < seats.Count; i++)
+                {
+                    var player = seats[i];
+                    var (left, top) = SeatPosition(i, seats.Count);
+                    <div class="seat @SeatClass(player)" style="left:@left%;top:@top%" data-seat="@player.Id">
+                        <div class="seat-head">
+                            <span class="avatar">@Initial(player.Name)</span>
+                            <span class="seat-name">@(player.Id == Me.Id ? "You" : player.Name)</span>
+                        </div>
+                        <div class="seat-count"><strong>@player.CardCount</strong> @(player.CardCount == 1 ? "card" : "cards")</div>
+                        <div class="seat-fan" aria-hidden="true">
+                            @for (var c = 0; c < Math.Min(player.CardCount, 5); c++)
+                            {
+                                <span class="mini-back" style="transform:rotate(@((c - 2) * 9)deg)"></span>
+                            }
+                        </div>
+                        @if (SeatTag(player) is { } tag)
+                        {
+                            <div class="seat-tag">@tag</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <aside class="log" aria-label="Game log">
+                <h3>Game log</h3>
+                <ol>
+                    @foreach (var entry in view.Log.Reverse().Take(30))
+                    {
+                        <li>@entry</li>
+                    }
+                </ol>
+            </aside>
+        </div>
+
+        <section class="hand-area @(MyTurn ? "my-turn" : "")" aria-label="Your hand">
+            <div class="hand-head">
+                <div class="hand-title">
+                    <strong>Your hand</strong> · @view.MyHand.Count @(view.MyHand.Count == 1 ? "card" : "cards")
+                    @if (MyTurn)
+                    {
+                        <span class="your-turn">Your turn: select 1–4 cards, then a rank to claim</span>
+                    }
+                </div>
+
+                @if (MyTurn)
+                {
+                    <div class="claim-picker" role="radiogroup" aria-label="Claim they are">
+                        <span class="picker-label">Claim they’re</span>
+                        @foreach (var rank in CheatRules.AllowedClaims(view.CurrentRank))
+                        {
+                            <button type="button" role="radio" aria-checked="@(claim == rank ? "true" : "false")"
+                                    class="rank-btn @(claim == rank ? "chosen" : "")" title="@CheatRules.Name(rank, 2)"
+                                    @onclick="() => claim = rank">
+                                @CheatRules.Short(rank)
+                            </button>
+                        }
+                    </div>
+                    <button type="button" class="cheat-btn primary play-btn" disabled="@(!CanPlay)" @onclick="PlayAsync">
+                        @PlayLabel
+                    </button>
+                }
+            </div>
+
+            <div class="hand" data-hand style="--overlap:@Overlap(view.MyHand.Count)">
+                @foreach (var card in view.MyHand)
+                {
+                    var id = card.Id;
+                    <PlayingCard Card="card" Size="hand" Selected="selected.Contains(id)"
+                                 Disabled="@(!MyTurn || busy)" OnClick="() => Toggle(id)" />
+                }
+            </div>
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public CheatTable Table { get; set; } = default!;
+    [Parameter, EditorRequired] public GamePlayer Me { get; set; } = default!;
+    [Parameter, EditorRequired] public IGameSession Session { get; set; } = default!;
+    [Parameter] public EventCallback OnExit { get; set; }
+    [Parameter] public EventCallback OnShowRules { get; set; }
+
+    private CheatView? view;
+    private CheatPlayerView? meView;
+    private readonly HashSet<int> selected = [];
+    private Rank? claim;
+    private bool busy;
+    private bool confirmLeave;
+    private Timer? ticker;
+
+    protected override void OnParametersSet() => Refresh();
+
+    private void Refresh()
+    {
+        var before = view;
+        view = Table.ViewFor(Me.Id);
+        meView = view?.Player(Me.Id);
+        if (view is null) return;
+
+        // Keep the selection tidy: only cards still in hand, and only on your turn.
+        if (!MyTurn)
+        {
+            selected.Clear();
+            claim = null;
+        }
+        else
+        {
+            selected.RemoveWhere(id => view.MyHand.All(card => card.Id != id));
+            var allowed = CheatRules.AllowedClaims(view.CurrentRank);
+            if (claim is { } c && !allowed.Contains(c)) claim = null;
+            if (claim is null && view.CurrentRank is { } current) claim = current; // sensible default
+        }
+
+        QueueEffects(before, view);
+        StartTickerIfNeeded();
+    }
+
+    private bool MyTurn => view is { Phase: CheatPhase.Playing } && view.CurrentPlayerId == Me.Id;
+
+    private TimeSpan WaitLeft =>
+        view?.CheatWindowEndsAt is { } ends && ends > DateTimeOffset.UtcNow ? ends - DateTimeOffset.UtcNow : TimeSpan.Zero;
+
+    private bool CanPlay => MyTurn && !busy && selected.Count is >= CheatRules.MinCardsPerPlay and <= CheatRules.MaxCardsPerPlay
+                            && claim is not null && WaitLeft == TimeSpan.Zero;
+
+    private string PlayLabel =>
+        selected.Count == 0 ? "Select 1–4 cards to play"
+        : claim is not { } c ? "Choose a rank to claim"
+        : WaitLeft > TimeSpan.Zero ? $"Wait {Math.Ceiling(WaitLeft.TotalSeconds)}s…"
+        : $"Play {CheatRules.Cards(selected.Count)} claiming {CheatRules.Claim(c, selected.Count)}";
+
+    // ------------------------------------------------------------------ the middle of the table
+
+    private RenderFragment Middle => __builder =>
+    {
+        var v = view!;
+
+        <div class="pile-col">
+            <div class="pile" data-pile>
+                @for (var i = 0; i < Math.Min(v.PileCount, 6); i++)
+                {
+                    <span class="pile-card" style="transform:rotate(@(PileAngle(i))deg) translate(@(i * 2)px, @(-i * 2)px)"></span>
+                }
+                @if (v.PileCount == 0)
+                {
+                    <span class="pile-empty">Empty</span>
+                }
+            </div>
+            <p class="pile-count">Pile: <strong>@v.PileCount</strong></p>
+        </div>
+        <div class="info">@Info</div>
+    };
+
+    // Everything beside the pile: the result, a revealed Cheat call, the current claim and the buttons.
+    private RenderFragment Info => __builder =>
+    {
+        var v = view!;
+
+        if (v.Phase == CheatPhase.Finished)
+        {
+            var winner = v.Player(v.WinnerId);
+            <div class="result @(v.WinnerId == Me.Id ? "won" : "")">
+                <h3>@(v.WinnerId == Me.Id ? "You win!" : $"{winner?.Name} wins!")</h3>
+                <button type="button" class="cheat-btn primary" @onclick="OnExit">Back to the lobby</button>
+            </div>
+            return;
+        }
+
+        // A Cheat call just happened: show the cards to everyone until the next play.
+        if (v.LastReveal is { } reveal && v.LastPlay is null)
+        {
+            <div class="reveal @(reveal.WasLie ? "lie" : "truth")">
+                <p class="reveal-title">@Subject(reveal.CallerId) called Cheat on @Object(reveal.PlayerId)!</p>
+                <div class="reveal-cards">
+                    @foreach (var card in reveal.Cards)
+                    {
+                        <PlayingCard Card="card" Size="sm" Wrong="card.Rank != reveal.Claimed" />
+                    }
+                </div>
+                <p class="reveal-result">
+                    @(reveal.WasLie
+                        ? $"Claimed {CheatRules.Claim(reveal.Claimed, reveal.Cards.Count)}, but {(reveal.Cards.Count == 1 ? "it wasn’t" : "they weren’t all")}."
+                        : $"Claimed {CheatRules.Claim(reveal.Claimed, reveal.Cards.Count)}, and {(reveal.Cards.Count == 1 ? "it was" : "they all were")}.")
+                    <br />
+                    <strong>@Subject(reveal.PickedUpBy) @Verb(reveal.PickedUpBy, "pick", "picks") up the pile (@CheatRules.Cards(reveal.PileSize)).</strong>
+                </p>
+            </div>
+        }
+
+        if (v.CurrentRank is { } rank)
+        {
+            <p class="claim-label">Current claim</p>
+            <p class="claim-now">@CheatRules.Name(rank, 2)</p>
+            <p class="claim-next">Next player can claim @(string.Join(", ", CheatRules.AllowedClaims(rank).Select(r => CheatRules.Name(r, 2))))</p>
+        }
+        else
+        {
+            <p class="claim-now new-round">New round</p>
+            <p class="claim-next who">@Subject(v.CurrentPlayerId) can claim any rank</p>
+        }
+
+        if (v.LastPlay is { } play)
+        {
+            <p class="last-play">@Subject(play.PlayerId) played @CheatRules.Cards(play.Count) claiming @CheatRules.Claim(play.Claimed, play.Count)</p>
+        }
+
+        if (v.Phase == CheatPhase.FinalCall)
+        {
+            <p class="final">@Subject(v.LastPlay?.PlayerId) @Verb(v.LastPlay?.PlayerId, "have", "has") no cards left!</p>
+        }
+
+        <div class="center-actions">
+            @if (v.CanCallCheat)
+            {
+                <button type="button" class="cheat-call" disabled="@busy" @onclick="CallCheatAsync">Cheat!</button>
+            }
+            @if (v.Phase == CheatPhase.FinalCall && v.WaitingOn.Contains(Me.Id))
+            {
+                <button type="button" class="cheat-btn primary" disabled="@busy" @onclick="AllowAsync">Allow</button>
+            }
+        </div>
+
+        if (v.Phase == CheatPhase.Playing && !MyTurn)
+        {
+            <p class="waiting">Waiting for @v.Current.Name to play…</p>
+        }
+        else if (v.Phase == CheatPhase.FinalCall && !v.WaitingOn.Contains(Me.Id))
+        {
+            <p class="waiting">Waiting for @Names(v.WaitingOn) to allow it or call Cheat…</p>
+        }
+    };
+
+    // ------------------------------------------------------------------ moves
+
+    private void Toggle(int id)
+    {
+        if (!MyTurn) return;
+        if (!selected.Remove(id) && selected.Count < CheatRules.MaxCardsPerPlay) selected.Add(id);
+    }
+
+    private async Task PlayAsync()
+    {
+        if (!CanPlay || claim is not { } rank) return;
+        var cards = selected.ToList();
+        await ActAsync(() => Table.PlayAsync(Me, Session, cards, rank));
+    }
+
+    private Task CallCheatAsync() => ActAsync(() => Table.CallCheatAsync(Me, Session));
+    private Task AllowAsync() => ActAsync(() => Table.AllowAsync(Me, Session));
+
+    private async Task ActAsync(Func<Task<bool>> move)
+    {
+        if (busy) return;
+        busy = true;
+        try
+        {
+            await move();
+        }
+        finally
+        {
+            busy = false;
+            Refresh();
+        }
+    }
+
+    private async Task LeaveAsync()
+    {
+        busy = true;
+        try
+        {
+            await Table.LeaveAsync(Me, Session);
+        }
+        finally
+        {
+            busy = false;
+            confirmLeave = false;
+        }
+
+        await OnExit.InvokeAsync();
+    }
+
+    // While the 3-second Cheat window is open, redraw a few times a second so the countdown moves.
+    private void StartTickerIfNeeded()
+    {
+        if (WaitLeft == TimeSpan.Zero || ticker is not null) return;
+        ticker = new Timer(_ => InvokeAsync(() =>
+        {
+            if (WaitLeft == TimeSpan.Zero)
+            {
+                ticker?.Dispose();
+                ticker = null;
+            }
+            StateHasChanged();
+        }), null, 250, 250);
+    }
+
+    // ------------------------------------------------------------------ animations and sounds
+
+    private IJSObjectReference? effects;
+    private bool muted;
+    private readonly List<object> pendingSteps = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            effects = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/NetGames.Games.Cheat/Components/CheatBoard.razor.js");
+            muted = await effects.InvokeAsync<bool>("isMuted");
+            StateHasChanged();
+        }
+
+        // JavaScript can only run after rendering, so effects found in Refresh wait here.
+        if (pendingSteps.Count > 0 && effects is not null)
+        {
+            var steps = pendingSteps.ToArray();
+            pendingSteps.Clear();
+            await effects.InvokeVoidAsync("run", (object)steps);
+        }
+    }
+
+    /// <summary>Compares the snapshot before and after a change, and queues the animations and sounds for it.</summary>
+    private void QueueEffects(CheatView? before, CheatView after)
+    {
+        // The very first look at a fresh game: deal the cards out.
+        if (before is null)
+        {
+            if (after.PileCount == 0 && after.LastPlay is null && after.LastReveal is null && after.Log.Count == 1)
+            {
+                pendingSteps.Add(new { at = 0, sound = "deal", deal = new { to = after.Players.Select(p => SeatSelector(p.Id)).ToArray(), perSeat = 3 } });
+            }
+            return;
+        }
+
+        // Someone played cards onto the pile.
+        if (after.PileCount > before.PileCount && after.LastPlay is { } play)
+        {
+            pendingSteps.Add(new { at = 0, sound = "play", fly = new { from = SeatSelector(play.PlayerId), to = "[data-pile]", count = play.Count } });
+        }
+
+        // Someone called Cheat: alarm, then the verdict, then the pile flies to whoever was wrong.
+        if (after.LastReveal is { } reveal && reveal.Number != before.LastReveal?.Number)
+        {
+            var involved = reveal.CallerId == Me.Id || reveal.PlayerId == Me.Id;
+            var verdict = !involved ? "reveal" : reveal.PickedUpBy == Me.Id ? "fail" : "success";
+            pendingSteps.Add(new { at = 0, sound = "cheat" });
+            pendingSteps.Add(new { at = 650, sound = verdict });
+            pendingSteps.Add(new { at = 1200, sound = "take", fly = new { from = "[data-pile]", to = SeatSelector(reveal.PickedUpBy), count = Math.Clamp(reveal.PileSize, 1, 12) } });
+        }
+
+        // The game just ended.
+        if (before.Phase != CheatPhase.Finished && after.Phase == CheatPhase.Finished)
+        {
+            var delay = after.LastReveal?.Number != before.LastReveal?.Number ? 1900 : 300;
+            pendingSteps.Add(new { at = delay, sound = after.WinnerId == Me.Id ? "win" : "lose" });
+        }
+    }
+
+    /// <summary>Your own cards fly from and to your hand; everyone else's from their seat.</summary>
+    private string SeatSelector(Guid playerId) => playerId == Me.Id ? "[data-hand]" : $"[data-seat=\"{playerId}\"]";
+
+    private async Task ToggleMuteAsync()
+    {
+        muted = !muted;
+        if (effects is null) return;
+        await effects.InvokeVoidAsync("setMuted", muted);
+        if (!muted) await effects.InvokeVoidAsync("run", (object)new object[] { new { at = 0, sound = "play" } });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        ticker?.Dispose();
+        if (effects is null) return;
+        try
+        {
+            await effects.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab has closed: nothing to tidy up.
+        }
+    }
+
+    // ------------------------------------------------------------------ layout and text
+
+    /// <summary>Everyone in turn order, starting with you, so you sit at the bottom of the table.</summary>
+    private List<CheatPlayerView> SeatsFromMe()
+    {
+        var players = view!.Players;
+        var mine = players.ToList().FindIndex(p => p.Id == Me.Id);
+        return players.Skip(mine).Concat(players.Take(mine)).ToList();
+    }
+
+    /// <summary>Spreads seats evenly round an ellipse; seat 0 (you) at the bottom, then clockwise.</summary>
+    private static (string Left, string Top) SeatPosition(int index, int count)
+    {
+        var angle = Math.PI / 2 + index * 2 * Math.PI / count;
+        var left = 50 + 43 * Math.Cos(angle);
+        var top = 50 + 40 * Math.Sin(angle);
+        return (left.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                top.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    private static int PileAngle(int i) => i % 2 == 0 ? -6 + i * 2 : 7 - i * 2;
+
+    /// <summary>The more cards in hand, the more they overlap, so a big hand still fits on one row.</summary>
+    private static string Overlap(int count) => count switch
+    {
+        <= 10 => "-0.6em",
+        <= 20 => "-1.8em",
+        <= 30 => "-2.6em",
+        _ => "-3.1em"
+    };
+
+    private string SeatClass(CheatPlayerView player)
+    {
+        var classes = new List<string>();
+        if (view!.Phase == CheatPhase.Playing && player.Id == view.CurrentPlayerId) classes.Add("turn");
+        if (view.Phase == CheatPhase.FinalCall && view.WaitingOn.Contains(player.Id)) classes.Add("thinking");
+        if (player.Id == view.WinnerId) classes.Add("winner");
+        if (player.HasLeft) classes.Add("left");
+        if (player.Id == Me.Id) classes.Add("mine");
+        return string.Join(' ', classes);
+    }
+
+    private string? SeatTag(CheatPlayerView player)
+    {
+        if (player.HasLeft) return "Left";
+        if (player.Id == view!.WinnerId) return "Winner";
+        if (view.LastPlay?.PlayerId == player.Id) return $"Played {CheatRules.Cards(view.LastPlay.Count)}";
+        if (view.Phase == CheatPhase.Playing && player.Id == view.CurrentPlayerId) return "Playing…";
+        if (view.Phase == CheatPhase.FinalCall && view.WaitingOn.Contains(player.Id)) return "Deciding…";
+        return null;
+    }
+
+    private static string Initial(string name) => string.IsNullOrWhiteSpace(name) ? "?" : name.Trim()[..1].ToUpperInvariant();
+    private string Subject(Guid? id) => id == Me.Id ? "You" : view?.Player(id)?.Name ?? "Someone";
+    private string Object(Guid? id) => id == Me.Id ? "you" : view?.Player(id)?.Name ?? "someone";
+    private string Verb(Guid? id, string you, string they) => id == Me.Id ? you : they;
+
+    private string Names(IEnumerable<Guid> ids)
+    {
+        var names = ids.Where(id => id != Me.Id).Select(id => view?.Player(id)?.Name).OfType<string>().ToList();
+        return names.Count == 0 ? "everyone" : string.Join(", ", names);
+    }
+}

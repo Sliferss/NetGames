@@ -1,0 +1,111 @@
+@* Full-colour icons for the stats panels: the three resources, their workers, the castle and the fence.
+   Drawn on a 48×48 grid; the parent sets the size. The cards use the one-colour ResourceIcon instead. *@
+
+<svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true" focusable="false">
+    @switch (Kind)
+    {
+        case "bricks":
+            @* A small stack of bricks *@
+            <g stroke="#7A1E1E" stroke-width="1.2" stroke-linejoin="round">
+                <rect x="4" y="30" width="19" height="10" rx="1.5" fill="#C8492F" />
+                <rect x="25" y="30" width="19" height="10" rx="1.5" fill="#B83E28" />
+                <rect x="14" y="19" width="20" height="10" rx="1.5" fill="#D9583F" />
+                <rect x="10" y="8" width="16" height="10" rx="1.5" fill="#E8735A" transform="rotate(-8 18 13)" />
+            </g>
+            <g fill="#FFFFFF" fill-opacity="0.35">
+                <rect x="6" y="31.5" width="15" height="2" rx="1" />
+                <rect x="27" y="31.5" width="15" height="2" rx="1" />
+                <rect x="16" y="20.5" width="16" height="2" rx="1" />
+            </g>
+            break;
+
+        case "weapons":
+            @* Two crossed swords *@
+            <g stroke-linecap="round">
+                <path d="M10 38 L36 8" stroke="#8C9AA6" stroke-width="5" />
+                <path d="M10 38 L36 8" stroke="#E6ECF0" stroke-width="2.4" />
+                <path d="M38 38 L12 8" stroke="#8C9AA6" stroke-width="5" />
+                <path d="M38 38 L12 8" stroke="#F4F7F9" stroke-width="2.4" />
+            </g>
+            <g stroke-linecap="round">
+                <path d="M7 33 L15 41" stroke="#C9971F" stroke-width="3.6" />
+                <path d="M41 33 L33 41" stroke="#C9971F" stroke-width="3.6" />
+                <path d="M9 40 L5 44" stroke="#6B3E1F" stroke-width="4" />
+                <path d="M39 40 L43 44" stroke="#6B3E1F" stroke-width="4" />
+            </g>
+            <circle cx="4.5" cy="44.5" r="2.2" fill="#E3B341" />
+            <circle cx="43.5" cy="44.5" r="2.2" fill="#E3B341" />
+            break;
+
+        case "crystals":
+            @* A faceted gem with a glint *@
+            <path d="M24 5 L40 18 L24 44 L8 18 z" fill="#3C8DDB" />
+            <path d="M24 5 L32 18 L24 44 L16 18 z" fill="#7FC8F8" />
+            <path d="M8 18 H40 L32 18 L24 5 L16 18 z" fill="#BFE6FF" />
+            <path d="M24 5 L40 18 L24 44 L8 18 z" fill="none" stroke="#1B4F8F" stroke-width="1.4" stroke-linejoin="round" />
+            <path d="M16 18 L24 44 L32 18" fill="none" stroke="#1B4F8F" stroke-width="0.9" stroke-opacity="0.6" />
+            <path d="M40 4 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4 z" fill="#FFFFFF" />
+            break;
+
+        case "builders":
+            @* A builder in a hard hat, with a hammer *@
+            <path d="M9 46 c0 -10 7 -15 15 -15 s15 5 15 15 z" fill="#E07A2E" />
+            <path d="M19 31 h10 v15 h-10 z" fill="#F2C230" fill-opacity="0.9" />
+            <circle cx="24" cy="22" r="8" fill="#F4C9A0" />
+            <path d="M14 19 a10 10 0 0 1 20 0 z" fill="#F2C230" stroke="#B88A10" stroke-width="1.2" />
+            <rect x="12" y="18" width="24" height="3.4" rx="1.6" fill="#E0AE1C" />
+            <rect x="22.5" y="9" width="3" height="5" rx="1" fill="#E0AE1C" />
+            <g transform="rotate(35 40 14)">
+                <rect x="38.6" y="10" width="2.8" height="16" rx="1" fill="#8A5A2B" />
+                <rect x="34" y="6" width="12" height="6" rx="1.2" fill="#6F7C88" />
+            </g>
+            break;
+
+        case "soldiers":
+            @* A soldier's helmet with a plume *@
+            <path d="M9 46 c0 -10 7 -15 15 -15 s15 5 15 15 z" fill="#2E7D4F" />
+            <circle cx="24" cy="24" r="8" fill="#F4C9A0" />
+            <path d="M13 24 a11 11 0 0 1 22 0 v3 h-4 v-3 a7 7 0 0 0 -14 0 v3 h-4 z" fill="#A9B6C0" stroke="#5E6B75" stroke-width="1.2" />
+            <rect x="22.5" y="20" width="3" height="9" rx="1" fill="#A9B6C0" stroke="#5E6B75" stroke-width="0.8" />
+            <path d="M24 13 c-2 -6 2 -10 9 -10 c-2 3 -3 6 -5 10 z" fill="#C0262D" />
+            <path d="M20 37 l4 4 l4 -4" fill="none" stroke="#F2C230" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            break;
+
+        case "magi":
+            @* A wizard's hat with stars *@
+            <path d="M9 46 c0 -10 7 -15 15 -15 s15 5 15 15 z" fill="#5B3FA8" />
+            <circle cx="24" cy="27" r="7" fill="#F4C9A0" />
+            <path d="M19 32 q5 10 10 0 q-5 3 -10 0 z" fill="#F2F2F2" />
+            <path d="M26 2 L35 21 H13 z" fill="#6A4FB3" stroke="#3F2A7A" stroke-width="1.2" stroke-linejoin="round" />
+            <rect x="10" y="20" width="28" height="3.6" rx="1.8" fill="#3F2A7A" />
+            <path d="M23 9 l1 2.4 2.4 1 -2.4 1 -1 2.4 -1 -2.4 -2.4 -1 2.4 -1 z" fill="#F7D046" />
+            <circle cx="28.5" cy="16" r="1.3" fill="#F7D046" />
+            break;
+
+        case "castle":
+            <path d="M5 44 V18 h5 v-5 h5 v5 h4 V24 h10 v-6 h4 v-5 h5 v5 h5 v26 z" fill="#9AA9B5" stroke="#4D5B66" stroke-width="1.2" stroke-linejoin="round" />
+            <path d="M5 18 L12.5 6 L20 18 z" fill="#C0262D" />
+            <path d="M28 18 L35.5 6 L43 18 z" fill="#C0262D" />
+            <rect x="19" y="32" width="10" height="12" rx="5" fill="#2B2140" />
+            <rect x="10" y="24" width="4" height="5" rx="1" fill="#2B2140" />
+            <rect x="34" y="24" width="4" height="5" rx="1" fill="#2B2140" />
+            break;
+
+        case "fence":
+            <g stroke="#6E2A1F" stroke-width="1.1">
+                <rect x="3" y="12" width="20" height="9" rx="1.2" fill="#C86A55" />
+                <rect x="25" y="12" width="20" height="9" rx="1.2" fill="#B85A46" />
+                <rect x="3" y="23" width="10" height="9" rx="1.2" fill="#B85A46" />
+                <rect x="15" y="23" width="20" height="9" rx="1.2" fill="#D27A63" />
+                <rect x="37" y="23" width="8" height="9" rx="1.2" fill="#C86A55" />
+                <rect x="3" y="34" width="20" height="9" rx="1.2" fill="#D27A63" />
+                <rect x="25" y="34" width="20" height="9" rx="1.2" fill="#C86A55" />
+            </g>
+            break;
+    }
+</svg>
+
+@code {
+    /// <summary>bricks, weapons, crystals, builders, soldiers, magi, castle or fence.</summary>
+    [Parameter, EditorRequired] public string Kind { get; set; } = "";
+}

@@ -1,0 +1,76 @@
+.how-to-play {
+    max-width: 62rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    color: #1E2F2C;
+}
+
+.top, .bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.bottom { justify-content: center; }
+
+h2 { margin: 0; color: var(--ng-deep, #246B63); font-weight: 700; }
+h3 { margin: 0 0 0.6rem; color: var(--ng-deep, #246B63); font-size: 1.25rem; font-weight: 700; }
+h4 { margin: 0 0 0.25rem; color: var(--ng-deep, #246B63); font-size: 1.05rem; font-weight: 700; }
+p { margin: 0 0 0.5rem; line-height: 1.5; }
+ul { margin: 0 0 0.5rem; padding-left: 1.25rem; line-height: 1.6; }
+
+section {
+    background: #FBFDFC;
+    border: 1px solid var(--ng-pale, #D5EDE7);
+    border-radius: 16px;
+    padding: 1.25rem 1.5rem;
+}
+
+.goal { background: var(--ng-pale, #D5EDE7); border-color: var(--ng-pale, #D5EDE7); }
+
+.note { color: var(--ng-muted, #55706B); font-size: 0.95rem; margin-top: 0.5rem; }
+
+.outcomes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.outcome { background: #E8F5F1; border-radius: 12px; padding: 0.9rem 1.1rem; }
+.outcome p { margin: 0; }
+
+.duel-btn {
+    border: 2px solid var(--ng-deep, #246B63);
+    background: transparent;
+    color: var(--ng-deep, #246B63);
+    border-radius: 999px;
+    padding: 0.5rem 1.3rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.duel-btn:hover, .duel-btn:focus-visible { background: var(--ng-pale, #D5EDE7); outline: none; }
+.duel-btn.primary { background: var(--ng-deep, #246B63); color: #FFFFFF; padding: 0.7rem 2rem; }
+.duel-btn.primary:hover, .duel-btn.primary:focus-visible { background: #1B524C; }
+
+/* ---------- Castle Duel extras ---------- */
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 0.5rem; }
+.res { border-radius: 12px; padding: 0.7rem 0.9rem; color: #FFFFFF; }
+.res h4 { color: #FFFFFF; }
+.res p { margin: 0; font-size: 0.95rem; }
+.res.bricks { background: #B3263E; }
+.res.weapons { background: #2E7D4F; }
+.res.crystals { background: #1F5FA8; }
+
+.steps { margin: 0; padding-left: 1.4rem; line-height: 1.6; }
+
+.group-title { margin: 1rem 0 0.5rem; }
+.group-title.bricks { color: #9C1F35; }
+.group-title.weapons { color: #256B42; }
+.group-title.crystals { color: #1A5496; }
+
+/* Cards are sized in em, so this font-size shrinks them for the list */
+.card-list { display: flex; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; }
+.mini { display: block; }
+
+@media (max-width: 700px) {
+    .three { grid-template-columns: 1fr; }
+}

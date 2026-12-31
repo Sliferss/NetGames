@@ -1,0 +1,301 @@
+@* The duel: your stats on the left, your rival's on the right, both castles in the middle with the last
+   card played above them, and your eight cards along the bottom. It renders from a DuelView snapshot,
+   which only ever holds your own hand. Sounds play from DuelBoard.razor.js. *@
+
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@if (view is null || me is null || foe is null)
+{
+    <p class="loading">Shuffling the cards…</p>
+}
+else
+{
+    <div class="board">
+        <header class="bar">
+            <p class="status @(MyTurn ? "mine" : "")">@StatusText</p>
+            <div class="bar-buttons">
+                @if (MyTurn && view.CanEndTurn)
+                {
+                    <button type="button" class="duel-btn small primary" disabled="@busy" @onclick="EndTurnAsync">End turn</button>
+                }
+                <button type="button" class="duel-btn small @(muted ? "off" : "")" @onclick="ToggleMuteAsync"
+                        aria-pressed="@(muted ? "false" : "true")">@(muted ? "Sound off" : "Sound on")</button>
+                <button type="button" class="duel-btn small" @onclick="OnShowRules">How to play</button>
+                @if (view.Phase != DuelPhase.Finished)
+                {
+                    <button type="button" class="duel-btn small danger" @onclick="() => confirmLeave = true">Leave duel</button>
+                }
+            </div>
+        </header>
+
+        @if (confirmLeave)
+        {
+            <div class="confirm" role="alertdialog" aria-label="Leave the duel?">
+                <p><strong>Leave the duel?</strong> Your rival wins.</p>
+                <div class="buttons">
+                    <button type="button" class="duel-btn danger-solid" disabled="@busy" @onclick="LeaveAsync">Leave duel</button>
+                    <button type="button" class="duel-btn" @onclick="() => confirmLeave = false">Stay</button>
+                </div>
+            </div>
+        }
+
+        <div class="arena">
+            <StatsPanel Player="me" Mine="true" Active="@(view.Phase == DuelPhase.Playing && view.CurrentPlayerId == me.Id)"
+                        Deltas="myDeltas" DeltaVersion="deltaVersion" />
+
+            <section class="scene" aria-label="The battlefield">
+                <div class="last-move">
+                    @if (view.LastMove is { } move)
+                    {
+                        var card = CardLibrary.Get(move.CardId);
+                        <span @key="move.Number" class="played @(move.PlayerId == Me.Id ? "from-left" : "from-right")">
+                            <CardView Card="card" Discarded="move.Discarded" />
+                        </span>
+                        <p class="played-by">@(move.PlayerId == Me.Id ? "You" : foe.Name) @(move.Discarded ? "discarded" : "played") @card.Name</p>
+                    }
+                    else
+                    {
+                        <p class="played-by">No cards played yet</p>
+                    }
+                </div>
+
+                <div class="ground">
+                    <div class="side left">
+                        <div class="castle-slot"><CastleView Height="me.Castle" Colour="blue" Owner="Your" HitVersion="myHit" /></div>
+                        <div class="fence" style="height:@FenceHeight(me.Fence)" title="Your fence: @me.Fence"></div>
+                    </div>
+                    <div class="side right">
+                        <div class="fence" style="height:@FenceHeight(foe.Fence)" title="@foe.Name's fence: @foe.Fence"></div>
+                        <div class="castle-slot"><CastleView Height="foe.Castle" Colour="tan" Owner="@($"{foe.Name}'s")" HitVersion="foeHit" /></div>
+                    </div>
+                </div>
+
+                @if (view.Phase == DuelPhase.Finished)
+                {
+                    <div class="result @(view.WinnerId == Me.Id ? "won" : view.IsDraw ? "draw" : "lost")">
+                        <h3>@(view.IsDraw ? "It's a draw!" : view.WinnerId == Me.Id ? "You win!" : $"{foe.Name} wins!")</h3>
+                        <p>@ResultText</p>
+                        <button type="button" class="duel-btn primary" @onclick="OnExit">Back to the lobby</button>
+                    </div>
+                }
+            </section>
+
+            <StatsPanel Player="foe" Active="@(view.Phase == DuelPhase.Playing && view.CurrentPlayerId == foe.Id)"
+                        Deltas="foeDeltas" DeltaVersion="deltaVersion" />
+        </div>
+
+        <section class="hand @(MyTurn ? "my-turn" : "")" aria-label="Your cards">
+            @for (var i = 0; i < view.MyHand.Count; i++)
+            {
+                var index = i;
+                var held = view.MyHand[index];
+                <div class="slot">
+                    <CardView Card="held.Card" Affordable="held.Affordable" Disabled="@(!MyTurn || busy)"
+                              OnClick="() => PlayAsync(index, held.Affordable)" OnDiscard="() => DiscardAsync(index)" />
+                    <button type="button" class="discard-btn" disabled="@(!MyTurn || busy || view.DiscardsLeft == 0)" @onclick="() => DiscardAsync(index)"
+                            title="@DiscardTitle">Discard</button>
+                </div>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public DuelTable Table { get; set; } = default!;
+    [Parameter, EditorRequired] public GamePlayer Me { get; set; } = default!;
+    [Parameter, EditorRequired] public IGameSession Session { get; set; } = default!;
+    [Parameter] public EventCallback OnExit { get; set; }
+    [Parameter] public EventCallback OnShowRules { get; set; }
+
+    private DuelView? view;
+    private DuelPlayerView? me;
+    private DuelPlayerView? foe;
+    private bool busy;
+    private bool confirmLeave;
+
+    // What changed in the last move, for the floating numbers and the dust puffs
+    private Dictionary<string, int>? myDeltas;
+    private Dictionary<string, int>? foeDeltas;
+    private int deltaVersion;
+    private int myHit;
+    private int foeHit;
+
+    protected override void OnParametersSet() => Refresh();
+
+    private void Refresh()
+    {
+        var before = view;
+        view = Table.ViewFor(Me.Id);
+        me = view?.Player(Me.Id);
+        foe = view?.Opponent(Me.Id);
+        if (view is null || before is null) return;
+
+        var beforeMe = before.Player(Me.Id);
+        var beforeFoe = before.Opponent(Me.Id);
+        if (beforeMe is null || beforeFoe is null || me is null || foe is null) return;
+
+        var changedMove = before.LastMove?.Number != view.LastMove?.Number;
+        if (!changedMove && before.Phase == view.Phase) return;
+
+        myDeltas = Diff(beforeMe, me);
+        foeDeltas = Diff(beforeFoe, foe);
+        deltaVersion++;
+        if (me.Castle < beforeMe.Castle || me.Fence < beforeMe.Fence) myHit++;
+        if (foe.Castle < beforeFoe.Castle || foe.Fence < beforeFoe.Fence) foeHit++;
+
+        QueueSounds(before, view);
+    }
+
+    private static Dictionary<string, int> Diff(DuelPlayerView a, DuelPlayerView b) => new()
+    {
+        ["builders"] = b.Builders - a.Builders,
+        ["bricks"] = b.Bricks - a.Bricks,
+        ["soldiers"] = b.Soldiers - a.Soldiers,
+        ["weapons"] = b.Weapons - a.Weapons,
+        ["magi"] = b.Magi - a.Magi,
+        ["crystals"] = b.Crystals - a.Crystals,
+        ["castle"] = b.Castle - a.Castle,
+        ["fence"] = b.Fence - a.Fence
+    };
+
+    private bool MyTurn => view is { Phase: DuelPhase.Playing } && view.CurrentPlayerId == Me.Id;
+
+    private string StatusText
+    {
+        get
+        {
+            if (view!.Phase == DuelPhase.Finished) return "The duel is over";
+            if (!MyTurn) return $"Waiting for {foe?.Name} to play…";
+
+            var again = view.LastMove is { Discarded: false } m && m.PlayerId == Me.Id && CardLibrary.Get(m.CardId).PlayAgain;
+            if (view.CanEndTurn)
+                return view.DiscardsLeft == 1
+                    ? "Play a card, discard 1 more (that ends your turn), or end your turn"
+                    : $"Play a card, discard up to {view.DiscardsLeft} more, or end your turn";
+
+            return again
+                ? "Play again! Choose another card, or discard one"
+                : $"Your turn: play a card you can afford, or discard up to {DuelRules.DiscardsPerTurn}";
+        }
+    }
+
+    private string ResultText => view!.IsDraw
+        ? "Both castles fell at the same moment."
+        : view.WinnerId == Me.Id
+            ? (foe!.HasLeft ? $"{foe.Name} left the duel." : me!.Castle >= DuelRules.WinningCastle ? "Your castle reached 100!" : "Their castle has fallen!")
+            : (foe!.Castle >= DuelRules.WinningCastle ? "Their castle reached 100." : "Your castle has fallen.");
+
+    // The fence uses the same scale as the castle (see CastleView), so a fence of 30 stands as tall as a castle of 30.
+    private static string FenceHeight(int fence) => fence <= 0
+        ? "0%"
+        : (2 + Math.Min(fence, 150) * 0.62).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    // ------------------------------------------------------------------ moves
+
+    private Task PlayAsync(int index, bool affordable) =>
+        affordable ? ActAsync(() => Table.PlayAsync(Me, Session, index)) : Task.CompletedTask;
+
+    private Task DiscardAsync(int index) =>
+        view is { DiscardsLeft: > 0 } ? ActAsync(() => Table.DiscardAsync(Me, Session, index)) : Task.CompletedTask;
+
+    private Task EndTurnAsync() => ActAsync(() => Table.EndTurnAsync(Me, Session));
+
+    private string DiscardTitle => view?.DiscardsLeft == 1
+        ? "Throw this card away. This is your last discard, so it ends your turn"
+        : $"Throw this card away (up to {DuelRules.DiscardsPerTurn} a turn). Right-clicking a card does the same";
+
+    private async Task ActAsync(Func<Task<bool>> move)
+    {
+        if (busy || !MyTurn) return;
+        busy = true;
+        try
+        {
+            await move();
+        }
+        finally
+        {
+            busy = false;
+            Refresh();
+        }
+    }
+
+    private async Task LeaveAsync()
+    {
+        busy = true;
+        try
+        {
+            await Table.LeaveAsync(Me, Session);
+        }
+        finally
+        {
+            busy = false;
+            confirmLeave = false;
+        }
+
+        await OnExit.InvokeAsync();
+    }
+
+    // ------------------------------------------------------------------ sounds
+
+    private IJSObjectReference? sounds;
+    private bool muted;
+    private readonly List<string> pendingSounds = [];
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            sounds = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/NetGames.Games.CastleDuel/Components/DuelBoard.razor.js");
+            muted = await sounds.InvokeAsync<bool>("isMuted");
+            StateHasChanged();
+        }
+
+        if (pendingSounds.Count > 0 && sounds is not null)
+        {
+            var queue = pendingSounds.ToArray();
+            pendingSounds.Clear();
+            await sounds.InvokeVoidAsync("playAll", (object)queue);
+        }
+    }
+
+    private void QueueSounds(DuelView before, DuelView after)
+    {
+        if (after.LastMove is { } move && move.Number != before.LastMove?.Number)
+        {
+            var card = CardLibrary.Get(move.CardId);
+            pendingSounds.Add(move.Discarded ? "discard" : card.Kind switch
+            {
+                Resource.Bricks => "build",
+                Resource.Weapons => "attack",
+                _ => "magic"
+            });
+        }
+
+        if (before.Phase != DuelPhase.Finished && after.Phase == DuelPhase.Finished)
+            pendingSounds.Add(after.IsDraw ? "lose" : after.WinnerId == Me.Id ? "win" : "lose");
+        else if (before.CurrentPlayerId != Me.Id && after.CurrentPlayerId == Me.Id)
+            pendingSounds.Add("turn");
+    }
+
+    private async Task ToggleMuteAsync()
+    {
+        muted = !muted;
+        if (sounds is null) return;
+        await sounds.InvokeVoidAsync("setMuted", muted);
+        if (!muted) await sounds.InvokeVoidAsync("playAll", (object)new[] { "build" });
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (sounds is null) return;
+        try
+        {
+            await sounds.DisposeAsync();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The tab has closed: nothing to tidy up.
+        }
+    }
+}

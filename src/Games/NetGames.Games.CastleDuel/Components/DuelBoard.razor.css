@@ -1,0 +1,197 @@
+/* The board fills the height CastleDuelGame gives it: bar and hand keep their size, the battlefield takes the rest. */
+.board {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.4rem, 1vh, 0.7rem);
+    color: #1E2F2C;
+}
+
+.loading { color: var(--ng-muted, #55706B); text-align: center; padding: 3rem 0; }
+
+.bar, .confirm, .hand { flex-shrink: 0; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.status { margin: 0; font-weight: 700; color: var(--ng-muted, #55706B); }
+.status.mine { color: #8A6100; }
+.bar-buttons, .buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.confirm {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    background: #FBEDEF; border: 2px solid #B3263E; border-radius: 14px; padding: 0.8rem 1.1rem;
+}
+.confirm p { margin: 0; }
+
+/* ---------- arena: stats | battlefield | stats ---------- */
+.arena {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr) 12.5rem;
+    gap: 0.8rem;
+}
+
+@media (max-width: 900px) {
+    .arena { grid-template-columns: 9.5rem minmax(0, 1fr) 9.5rem; }
+}
+
+/* ---------- the battlefield ---------- */
+.scene {
+    position: relative;
+    min-height: 0;
+    border-radius: 18px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 120%, rgba(255, 255, 255, 0.35), transparent 60%),
+        linear-gradient(180deg, #BFE3F0 0%, #E6F4F8 55%, #DCEFD7 70%);
+    display: flex;
+    flex-direction: column;
+}
+
+.last-move {
+    position: absolute;
+    top: 0.6rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: clamp(0.55rem, 1.3vh, 0.85rem);
+    z-index: 2;
+}
+
+.played { display: block; animation: arrive-left 0.45s cubic-bezier(.2, .8, .2, 1) both; }
+.played.from-right { animation-name: arrive-right; }
+
+@keyframes arrive-left {
+    from { opacity: 0; transform: translate(-14em, 12em) rotate(-25deg) scale(0.7); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes arrive-right {
+    from { opacity: 0; transform: translate(14em, -2em) rotate(25deg) scale(0.7); }
+    to { opacity: 1; transform: none; }
+}
+
+.played-by {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 999px;
+    padding: 0.1rem 0.7rem;
+}
+
+/* Grass, castles and fences */
+.ground {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8%;
+    align-items: end;
+    padding: 0 4% 6%;
+    background: linear-gradient(180deg, transparent 0 88%, #6FAE5A 88% 92%, #4E8F45 92%);
+    font-size: clamp(0.55rem, 1.3vh, 0.9rem);
+}
+
+.side {
+    display: flex;
+    align-items: flex-end;
+    height: 72%;
+    gap: 6%;
+}
+
+.side.right { justify-content: flex-end; }
+
+.castle-slot { width: 62%; height: 100%; }
+
+.fence {
+    width: 9%;
+    min-width: 12px;
+    min-height: 2px;
+    border: 2px solid rgba(30, 47, 44, 0.35);
+    border-bottom: 0;
+    border-radius: 3px 3px 0 0;
+    background:
+        repeating-linear-gradient(0deg, transparent 0 9px, rgba(0, 0, 0, 0.18) 9px 10px),
+        linear-gradient(90deg, #A64B3B, #C86A55 50%, #A64B3B);
+    transition: height 0.8s cubic-bezier(.2, .8, .2, 1);
+}
+
+/* Result */
+.result {
+    position: absolute;
+    inset: 30% 18% auto;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 1rem 1.2rem;
+    border-radius: 16px;
+    background: rgba(255, 253, 248, 0.96);
+    box-shadow: 0 12px 30px rgba(20, 40, 36, 0.25);
+    text-align: center;
+    animation: pop 0.4s ease-out both;
+}
+.result h3 { margin: 0; font-size: clamp(1.5rem, 4vh, 2.2rem); color: var(--ng-deep, #246B63); }
+.result.won h3 { color: #8A6100; }
+.result.lost h3 { color: #9C1F35; }
+.result p { margin: 0; }
+
+@keyframes pop {
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- your hand ---------- */
+.hand {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    justify-items: center;
+    gap: 0.4rem;
+    padding: 0.7rem 0.6rem 0.5rem;
+    border-radius: 18px;
+    background: var(--ng-pale, #D5EDE7);
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    font-size: clamp(0.6rem, 1.45vh, 0.95rem);
+}
+
+.hand.my-turn { border-color: #D9A93A; }
+
+.slot { display: flex; flex-direction: column; align-items: center; gap: 0.3em; }
+
+.discard-btn {
+    border: 0;
+    background: transparent;
+    color: var(--ng-muted, #55706B);
+    font-size: 0.85em;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0.1em 0.4em;
+}
+.discard-btn:hover:not(:disabled), .discard-btn:focus-visible { color: #9C1F35; outline: none; }
+.discard-btn:disabled { opacity: 0.35; cursor: default; text-decoration: none; }
+
+/* ---------- buttons ---------- */
+.duel-btn {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    border: 2px solid var(--ng-deep, #246B63); background: transparent; color: var(--ng-deep, #246B63);
+    border-radius: 999px; padding: 0.5rem 1.2rem; font-weight: 700; cursor: pointer;
+}
+.duel-btn:hover:not(:disabled), .duel-btn:focus-visible { background: #E8F5F1; outline: none; }
+.duel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.duel-btn.small { padding: 0.3rem 0.9rem; font-size: 0.88rem; }
+.duel-btn.primary { background: var(--ng-deep, #246B63); color: #FFFFFF; }
+.duel-btn.primary:hover:not(:disabled) { background: #1B524C; }
+.duel-btn.danger { border-color: #B3263E; color: #9C1F35; }
+.duel-btn.danger-solid { background: #B3263E; border-color: #B3263E; color: #FFFFFF; }
+.duel-btn.off { color: var(--ng-muted, #55706B); border-color: var(--ng-pale, #D5EDE7); }
+
+@media (prefers-reduced-motion: reduce) {
+    .played, .result { animation: none; }
+    .fence { transition: none; }
+}

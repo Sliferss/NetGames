@@ -1,0 +1,126 @@
+.castle {
+    --stone: #9AA9B5;
+    --stone-dark: #6F8091;
+    --roof: #C0262D;
+    --flag: #246B63;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.tan { --stone: #D9B98A; --stone-dark: #B08A57; --flag: #8A6100; }
+
+.tower, .keep {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: height 0.8s cubic-bezier(.2, .8, .2, 1);
+}
+
+.tower { width: 24%; z-index: 1; }
+.keep { width: 46%; margin: 0 -2%; }
+
+.roof {
+    display: block;
+    height: 2.6em;
+    margin: 0 -10%;
+    flex-shrink: 0;
+    background: var(--roof);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.shaft, .wall {
+    flex: 1;
+    min-height: 0;
+    background:
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 10px),
+        linear-gradient(90deg, var(--stone-dark), var(--stone) 30%, var(--stone) 70%, var(--stone-dark));
+    border: 2px solid rgba(30, 47, 44, 0.35);
+    border-bottom: 0;
+}
+
+.wall { position: relative; overflow: hidden; }
+
+.crenels {
+    display: block;
+    height: 0.9em;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(90deg, var(--stone) 0 16%, transparent 16% 25%);
+}
+
+.windows {
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 0.8em;
+    height: 1.2em;
+    background: repeating-linear-gradient(90deg, #1E3A5F 0 18%, transparent 18% 28%);
+    border-radius: 0.5em 0.5em 0 0;
+}
+
+.gate {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 30%;
+    height: min(2.4em, 45%);
+    transform: translateX(-50%);
+    background: #2B2140;
+    border-radius: 1.2em 1.2em 0 0;
+}
+
+.flag-pole {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    width: 2px;
+    height: 2.2em;
+    background: #3B3B3B;
+}
+
+.flag {
+    position: absolute;
+    left: 2px;
+    top: 0;
+    width: 1.4em;
+    height: 0.9em;
+    background: var(--flag);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    animation: wave 2.4s ease-in-out infinite;
+    transform-origin: left center;
+}
+
+@keyframes wave {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(0.8); }
+}
+
+.ruined .roof, .ruined .flag-pole { display: none; }
+
+/* A puff of dust when the castle is hit */
+.dust {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    bottom: 0;
+    height: 40%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 80%, rgba(200, 180, 150, 0.85), transparent 70%);
+    pointer-events: none;
+    animation: dust 0.9s ease-out forwards;
+}
+
+@keyframes dust {
+    from { opacity: 1; transform: scale(0.6); }
+    to { opacity: 0; transform: scale(1.3) translateY(-10%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tower, .keep { transition: none; }
+    .flag, .dust { animation: none; }
+}

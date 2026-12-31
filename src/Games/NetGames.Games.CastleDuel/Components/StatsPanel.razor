@@ -1,0 +1,79 @@
+@* One player's side panel, laid out like Ants: a coloured block for each resource with its workers above it,
+   then a dark block for castle and fence. Each row is an icon, a label and a big number.
+   When a number changes it counts to its new value, the block glows, and a +/− chip pops up beside it. *@
+
+<aside class="stats @(Active ? "active" : "") @(Mine ? "mine" : "")" aria-label="@($"{Player.Name}'s stats")">
+    @* Lets the numbers count smoothly (CSS can animate a registered integer). Browsers without it just jump. *@
+    @((MarkupString)CountingStyle)
+
+    <header class="who">
+        <span class="name">@(Mine ? "You" : Player.Name)</span>
+        <span class="turn">@(Active ? (Mine ? "Your turn" : "Their turn") : Player.HasLeft ? "Left" : "\u00A0")</span>
+    </header>
+
+    <div class="block bricks">
+        @Glow("builders", "bricks")
+        @Row("builders", "Builders", Player.Builders, true, $"Makes {Player.Builders} bricks a turn")
+        @Row("bricks", "Bricks", Player.Bricks, false, "Pays for red cards")
+    </div>
+    <div class="block weapons">
+        @Glow("soldiers", "weapons")
+        @Row("soldiers", "Soldiers", Player.Soldiers, true, $"Makes {Player.Soldiers} weapons a turn")
+        @Row("weapons", "Weapons", Player.Weapons, false, "Pays for green cards")
+    </div>
+    <div class="block crystals">
+        @Glow("magi", "crystals")
+        @Row("magi", "Magi", Player.Magi, true, $"Makes {Player.Magi} crystals a turn")
+        @Row("crystals", "Crystals", Player.Crystals, false, "Pays for blue cards")
+    </div>
+    <div class="block walls">
+        @Glow("castle", "fence")
+        @Row("castle", "Castle", Player.Castle, false, $"Reach {DuelRules.WinningCastle} to win; lose it all and you lose")
+        @Row("fence", "Fence", Player.Fence, false, "Soaks up attacks before they reach the castle")
+    </div>
+</aside>
+
+@code {
+    // Kept in a C# string: written in the markup, Razor would read the integer type name as an HTML tag.
+    private const string CountingStyle =
+        "<style>@property --stat-n { syntax: '<integer>'; inherits: false; initial-value: 0; }</style>";
+
+    [Parameter, EditorRequired] public DuelPlayerView Player { get; set; } = default!;
+    [Parameter] public bool Mine { get; set; }
+    [Parameter] public bool Active { get; set; }
+
+    /// <summary>What changed in the last move, by stat name ("castle", "bricks"…).</summary>
+    [Parameter] public IReadOnlyDictionary<string, int>? Deltas { get; set; }
+
+    /// <summary>Goes up with every move, so the chips and glows replay.</summary>
+    [Parameter] public int DeltaVersion { get; set; }
+
+    private int Change(string key) => Deltas is not null && Deltas.TryGetValue(key, out var change) ? change : 0;
+
+    private RenderFragment Row(string key, string label, int value, bool worker, string tip) => __builder =>
+    {
+        var change = Change(key);
+        <div class="row @(worker ? "worker" : "stock")" title="@($"{label}: {value}. {tip}")">
+            <span class="icon"><StatIcon Kind="@key" /></span>
+            <span class="label">@label</span>
+            <span class="value">
+                @if (change != 0)
+                {
+                    <span @key="@($"chip-{key}-{DeltaVersion}")" class="chip @(change > 0 ? "up" : "down")" aria-hidden="true">@(change > 0 ? $"+{change}" : $"−{-change}")</span>
+                }
+                @* The visible number is drawn by CSS from --stat-n, so it can count; the hidden text is for screen readers. *@
+                <span class="count" style="--stat-n:@value"><span class="sr-only">@value</span></span>
+            </span>
+        </div>
+    };
+
+    // A short gold or red glow over the whole block when anything in it changed.
+    private RenderFragment Glow(string first, string second) => __builder =>
+    {
+        var change = Change(first) != 0 ? Change(first) : Change(second);
+        if (change != 0)
+        {
+            <span @key="@($"glow-{first}-{DeltaVersion}")" class="glow @(change > 0 ? "up" : "down")" aria-hidden="true"></span>
+        }
+    };
+}

@@ -1,0 +1,177 @@
+/* The panel fills the arena's height: the name on top, then four blocks that share the rest. */
+.stats {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.3rem, 0.9vh, 0.55rem);
+    min-height: 0;
+    height: 100%;
+}
+
+.who {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.3rem 0.5rem;
+    border-radius: 12px;
+    background: #FBFDFC;
+    border: 2px solid var(--ng-pale, #D5EDE7);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.active .who { border-color: #D9A93A; box-shadow: 0 0 0 3px rgba(217, 169, 58, 0.35); }
+.name { font-weight: 800; color: var(--ng-deep, #246B63); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.turn { font-size: 0.75rem; font-weight: 700; color: #8A6100; }
+
+/* ---------- blocks: two rows each, sharing the height ---------- */
+.block {
+    flex: 1 1 0;
+    min-height: 3.6rem;
+    position: relative;
+    container-type: size;   /* lets icons and numbers size themselves to the block */
+    display: grid;
+    grid-template-rows: 1fr 1fr;
+    padding: 0.2rem 0.6rem;
+    border-radius: 12px;
+    color: #FFFFFF;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.2), 0 2px 6px rgba(20, 40, 36, 0.2);
+}
+
+.bricks { background: linear-gradient(180deg, #D23A4F, #A3203A); }
+.weapons { background: linear-gradient(180deg, #3FA866, #23733F); }
+.crystals { background: linear-gradient(180deg, #3487D8, #1B5698); }
+.walls { background: linear-gradient(180deg, #34413F, #1A2422); }
+
+/* A thin line between the two rows */
+.row + .row { border-top: 1px solid rgba(255, 255, 255, 0.18); }
+
+.row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 0;
+}
+
+/* Width and height are both set (not left to aspect-ratio), so the icon can't collapse in a grid column.
+   The plain 2rem lines are a fallback for browsers without container units. */
+.icon {
+    display: block;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    width: clamp(1.4rem, 40cqh, 2.6rem);
+    height: clamp(1.4rem, 40cqh, 2.6rem);
+    filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* The svg comes from the StatIcon component, so it needs ::deep to be reached from here */
+.icon ::deep svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.label {
+    font-size: clamp(0.72rem, 15cqh, 0.95rem);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.value {
+    position: relative;
+    font-size: clamp(1.1rem, 34cqh, 2.3rem);
+    font-weight: 900;
+    line-height: 1;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Workers in yellow, as in the original */
+.worker .label, .worker .value { color: #FFE066; }
+
+@container (max-width: 140px) {
+    .label { display: none; }
+    .row { grid-template-columns: max-content minmax(0, 1fr); }
+}
+
+/* ---------- counting numbers ---------- */
+.count {
+    counter-reset: stat var(--stat-n);
+    transition: --stat-n 0.8s cubic-bezier(.2, .8, .2, 1);
+}
+
+.count::after { content: counter(stat); }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- what changed ---------- */
+/* The numbers sit on the right, so the chip pops up just to their left */
+.chip {
+    position: absolute;
+    right: calc(100% + 0.35rem);
+    top: 50%;
+    z-index: 2;
+    padding: 0.05em 0.45em;
+    border-radius: 999px;
+    font-size: max(0.45em, 0.78rem);
+    font-weight: 900;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-shadow: none;
+    pointer-events: none;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    animation: chip 1.9s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+
+.chip.up { background: #FFE58A; color: #3B2F00; }
+.chip.down { background: #FFFFFF; color: #B3263E; }
+
+@keyframes chip {
+    0% { opacity: 0; transform: translateY(-50%) scale(0.3); }
+    12% { opacity: 1; transform: translateY(-50%) scale(1.25); }
+    22% { transform: translateY(-50%) scale(1); }
+    75% { opacity: 1; transform: translateY(-50%); }
+    100% { opacity: 0; transform: translateY(-140%); }
+}
+
+.glow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    animation: glow 1.3s ease-out forwards;
+}
+
+.glow.up { box-shadow: inset 0 0 0 3px #FFE58A, inset 0 0 22px rgba(255, 229, 138, 0.75); }
+.glow.down { box-shadow: inset 0 0 0 3px #FFFFFF, inset 0 0 22px rgba(255, 90, 90, 0.9); background: rgba(255, 60, 60, 0.15); }
+
+@keyframes glow {
+    0% { opacity: 0; }
+    15% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* Without motion: show the change, then hide it, with no movement */
+@keyframes still {
+    0%, 85% { opacity: 1; transform: translateY(-50%); }
+    100% { opacity: 0; transform: translateY(-50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chip, .glow { animation-name: still; }
+    .count { transition: none; }
+}

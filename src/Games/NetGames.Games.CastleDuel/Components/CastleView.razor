@@ -1,0 +1,47 @@
+@* A castle drawn with HTML and CSS. Its keep and towers grow with Height (0–100+), and the heights
+   animate smoothly because they're CSS heights with a transition. Hit replays a shake when it changes. *@
+
+<div class="castle @Colour @(Height <= 0 ? "ruined" : "")" aria-label="@($"{Owner} castle, height {Height}")">
+    <div class="tower" style="height:@Pct(TowerHeight)">
+        <span class="roof"></span>
+        <span class="shaft"></span>
+    </div>
+
+    <div class="keep" style="height:@Pct(KeepHeight)">
+        <span class="flag-pole"><span class="flag"></span></span>
+        <span class="crenels"></span>
+        <span class="wall">
+            <span class="windows"></span>
+            <span class="gate"></span>
+        </span>
+    </div>
+
+    <div class="tower" style="height:@Pct(TowerHeight)">
+        <span class="roof"></span>
+        <span class="shaft"></span>
+    </div>
+
+    @if (HitVersion > 0)
+    {
+        <span @key="HitVersion" class="dust" aria-hidden="true"></span>
+    }
+</div>
+
+@code {
+    /// <summary>The castle's value. 100 means victory, so the drawing is full height there.</summary>
+    [Parameter] public int Height { get; set; }
+
+    /// <summary>"blue" or "tan".</summary>
+    [Parameter] public string Colour { get; set; } = "blue";
+
+    [Parameter] public string Owner { get; set; } = "";
+
+    /// <summary>Goes up each time the castle is damaged, which replays the dust puff.</summary>
+    [Parameter] public int HitVersion { get; set; }
+
+    // A ruined castle still shows a stump, and anything over 100 is drawn at full height.
+    private double KeepHeight => 8 + Math.Clamp(Height, 0, 100) * 0.62;
+    private double TowerHeight => Math.Min(KeepHeight + 14, 100);
+
+    private static string Pct(double value) => value.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+}

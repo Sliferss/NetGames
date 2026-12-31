@@ -1,0 +1,88 @@
+@* The rules, then every card in the game, grouped by colour. The card list is built from CardLibrary,
+   so a new card shows up here automatically. Used from the menu and as a pop-up during a duel. *@
+
+<article class="how-to-play">
+    <header class="top">
+        <h2>How to play Castle Duel</h2>
+        <button type="button" class="duel-btn" @onclick="OnBack">@BackText</button>
+    </header>
+
+    <section class="goal">
+        <h3>The goal</h3>
+        <p>
+            <strong>Build your castle to @DuelRules.WinningCastle</strong>, or <strong>knock your rival’s castle down to 0</strong>.
+            If both happen with one card, it’s a draw.
+        </p>
+    </section>
+
+    <section>
+        <h3>What you have</h3>
+        <div class="three">
+            <div class="res bricks"><h4>Builders make Bricks</h4><p>Red cards: build your castle and fence.</p></div>
+            <div class="res weapons"><h4>Soldiers make Weapons</h4><p>Green cards: attack and steal.</p></div>
+            <div class="res crystals"><h4>Magi make Crystals</h4><p>Blue cards: magic of every kind.</p></div>
+        </div>
+        <p class="note">
+            You start with castle @DuelRules.StartCastle, fence @DuelRules.StartFence, @DuelRules.StartWorkers of each worker
+            and @DuelRules.StartStock of each resource. Workers never drop below 1.
+        </p>
+    </section>
+
+    <section>
+        <h3>Your turn</h3>
+        <ol class="steps">
+            <li>Your workers make resources: each Builder gives you 1 brick, each Soldier 1 weapon, each Mage 1 crystal.</li>
+            <li><strong>Click a card to play it</strong>, if you have enough of its resource (the number in its corner). Cards you can’t afford are greyed out.</li>
+            <li>You can also <strong>discard</strong> up to @DuelRules.DiscardsPerTurn cards a turn: right-click a card, or press Discard under it. After a discard you can still play a card, or press <strong>End turn</strong>. Your last discard ends your turn by itself.</li>
+            <li>The used card is replaced, so you always hold @DuelRules.HandSize. Cards marked <strong>Play again</strong> give you another go straight away.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h3>Attacks and the fence</h3>
+        <p>
+            “Attack” damage hits the <strong>fence first</strong>, and only what’s left over reaches the castle.
+            Cards that say <strong>castle −</strong> or “ignores the fence” go straight for the castle.
+        </p>
+    </section>
+
+    <section>
+        <h3>Making the most of your stockpile</h3>
+        <ul class="steps">
+            <li><strong>Theft:</strong> cards like Pickpocket, Tax Collector and Siphon take resources straight from your rival.</li>
+            <li><strong>Spend-all cards</strong> cost nothing to play and turn a big pile into one big move: Grand Rebuild (bricks into castle), All-Out Assault (weapons into an attack) and Starfall (crystals straight off their castle).</li>
+            <li><strong>Trades:</strong> Brick Market, Mana Forge and Alchemy turn a resource you have too much of into the ones you need.</li>
+            <li><strong>Big finishers:</strong> Cathedral, Fortify, Stone Golem and Meteor are worth saving up for.</li>
+        </ul>
+    </section>
+
+    <section>
+        <h3>All @CardLibrary.All.Count cards</h3>
+        @foreach (var group in CardLibrary.All.GroupBy(c => c.Kind))
+        {
+            <h4 class="group-title @group.Key.ToString().ToLowerInvariant()">@GroupName(group.Key)</h4>
+            <div class="card-list">
+                @foreach (var card in group.OrderBy(c => c.Cost))
+                {
+                    <span class="mini"><CardView Card="card" /></span>
+                }
+            </div>
+        }
+    </section>
+
+    <footer class="bottom">
+        <button type="button" class="duel-btn primary" @onclick="OnBack">@BackText</button>
+    </footer>
+</article>
+
+@code {
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public string BackText { get; set; } = "Back";
+
+    private static string GroupName(Resource kind) => kind switch
+    {
+        Resource.Bricks => "Building (Bricks)",
+        Resource.Weapons => "Attack (Weapons)",
+        _ => "Magic (Crystals)"
+    };
+}

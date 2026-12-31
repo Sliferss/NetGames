@@ -1,0 +1,172 @@
+@* Original icons for the cards, drawn in the current text colour. The parent sets the size. *@
+
+<svg viewBox="0 0 64 64" width="100%" height="100%" fill="currentColor" aria-hidden="true" focusable="false">
+    @switch (Art)
+    {
+        case CardArt.CastleUp:
+            <path d="M14 58 V28 h6 v-6 h6 v6 h6 v-6 h6 v6 h6 v30 z" />
+            <rect x="25" y="42" width="8" height="16" rx="4" fill="#FFFFFF" fill-opacity="0.85" />
+            <path d="M52 30 l-8 -10 l-8 10 h5 v12 h6 v-12 z" />
+            break;
+        case CardArt.FenceUp:
+            <rect x="6" y="40" width="40" height="8" rx="1" />
+            <rect x="6" y="50" width="18" height="8" rx="1" />
+            <rect x="26" y="50" width="20" height="8" rx="1" />
+            <rect x="16" y="30" width="20" height="8" rx="1" />
+            <path d="M58 26 l-7 -10 l-7 10 h4 v12 h6 v-12 z" />
+            break;
+        case CardArt.Fortress:
+            <path d="M6 58 V22 h6 v6 h5 v-6 h6 v14 h18 V22 h6 v6 h5 v-6 h6 v36 z" />
+            <path d="M27 36 V18 h10 v18 z" />
+            <path d="M32 6 l6 3 l-6 3 z" />
+            <rect x="31" y="6" width="2" height="12" />
+            <rect x="27" y="46" width="10" height="12" rx="5" fill="#FFFFFF" fill-opacity="0.85" />
+            break;
+        case CardArt.Workers:
+            <circle cx="24" cy="18" r="8" />
+            <path d="M10 54 c0 -14 6 -22 14 -22 s14 8 14 22 z" />
+            <path d="M50 26 v8 h8 v6 h-8 v8 h-6 v-8 h-8 v-6 h8 v-8 z" />
+            break;
+        case CardArt.Swap:
+            <path d="M12 24 h30 v-8 l14 12 l-14 12 v-8 h-30 z" />
+            <path d="M52 44 h-30 v8 l-14 -12 l14 -12 v8 h30 z" fill-opacity="0.6" />
+            break;
+        case CardArt.Quake:
+            <path d="M4 40 l10 -6 l6 8 l10 -12 l8 10 l8 -8 l14 8 v20 H4 z" />
+            <path d="M30 44 l-4 6 l5 2 l-3 8" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" />
+            break;
+        case CardArt.Arrow:
+            <path d="M10 54 L46 18" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+            <path d="M52 12 L36 16 L48 28 z" />
+            <path d="M10 54 l-2 -10 l6 4 z M10 54 l10 2 l-4 -6 z" />
+            break;
+        case CardArt.Sword:
+            <path d="M32 4 l5 8 v30 h-10 v-30 z" />
+            <rect x="20" y="42" width="24" height="5" rx="2.5" />
+            <rect x="29" y="47" width="6" height="9" rx="2" />
+            <circle cx="32" cy="59" r="3.5" />
+            break;
+        case CardArt.Catapult:
+            <rect x="8" y="44" width="40" height="6" rx="2" />
+            <circle cx="16" cy="54" r="6" />
+            <circle cx="40" cy="54" r="6" />
+            <path d="M22 44 L48 12" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+            <circle cx="52" cy="10" r="6" />
+            <path d="M30 44 l6 -14 l6 14 z" />
+            break;
+        case CardArt.Thief:
+            <path d="M4 26 c8 -6 18 -6 28 0 c10 -6 20 -6 28 0 c-2 12 -10 16 -18 14 c-4 -1 -6 -4 -10 -4 s-6 3 -10 4 c-8 2 -16 -2 -18 -14 z" />
+            <ellipse cx="19" cy="28" rx="5" ry="3.5" fill="#FFFFFF" fill-opacity="0.9" />
+            <ellipse cx="45" cy="28" rx="5" ry="3.5" fill="#FFFFFF" fill-opacity="0.9" />
+            break;
+        case CardArt.Dagger:
+            <path d="M32 3 L38 12 L36 38 L28 38 L26 12 Z" />
+            <rect x="16" y="38" width="32" height="6" rx="3" />
+            <rect x="29" y="44" width="6" height="11" rx="2" />
+            <circle cx="32" cy="58" r="4" />
+            break;
+        case CardArt.Fire:
+            <path d="M32 4 c6 12 18 18 18 34 c0 12 -8 20 -18 20 s-18 -8 -18 -20 c0 -8 4 -12 8 -16 c0 6 2 10 6 12 c-2 -12 2 -22 4 -30 z" />
+            <path d="M32 34 c4 6 8 8 8 14 c0 5 -4 8 -8 8 s-8 -3 -8 -8 c0 -6 6 -8 8 -14 z" fill="#FFFFFF" fill-opacity="0.75" />
+            break;
+        case CardArt.Horse:
+            <path d="M16 8 a20 22 0 0 0 0 44 h6 v-10 h-4 a10 12 0 0 1 0 -24 h28 a10 12 0 0 1 0 24 h-4 v10 h6 a20 22 0 0 0 0 -44 z" transform="rotate(180 32 32)" />
+            <circle cx="16" cy="44" r="2.5" fill="#FFFFFF" />
+            <circle cx="48" cy="44" r="2.5" fill="#FFFFFF" />
+            <circle cx="20" cy="22" r="2.5" fill="#FFFFFF" />
+            <circle cx="44" cy="22" r="2.5" fill="#FFFFFF" />
+            break;
+        case CardArt.Conjure:
+            <path d="M32 4 C34 22 42 30 60 32 C42 34 34 42 32 60 C30 42 22 34 4 32 C22 30 30 22 32 4 z" />
+            <path d="M52 6 c1 5 3 7 8 8 c-5 1 -7 3 -8 8 c-1 -5 -3 -7 -8 -8 c5 -1 7 -3 8 -8 z" fill-opacity="0.6" />
+            break;
+        case CardArt.Shatter:
+            <path d="M20 8 h24 l12 16 l-24 34 l-24 -34 z" fill-opacity="0.55" />
+            <path d="M34 8 l-6 14 l8 6 l-6 12 l6 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            <path d="M8 24 h48" stroke="currentColor" stroke-width="2" />
+            break;
+        case CardArt.Bolt:
+            <path d="M38 4 L14 36 h14 L22 60 L50 24 H34 L42 4 z" />
+            break;
+        case CardArt.Dragon:
+            <path d="M4 40 c10 -2 16 -10 18 -22 c4 6 8 8 14 8 c-2 -8 0 -16 6 -22 c2 10 8 16 18 18 c-6 4 -10 10 -10 18 c-8 -4 -16 -2 -22 4 c-6 -6 -14 -8 -24 -4 z" />
+            <circle cx="44" cy="20" r="2.5" fill="#FFFFFF" />
+            <path d="M20 46 l-4 12 l8 -8 l4 10 l4 -12" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" />
+            break;
+        case CardArt.Fairy:
+            <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round" />
+            <path d="M32 18 C33 27 37 31 46 32 C37 33 33 37 32 46 C31 37 27 33 18 32 C27 31 31 27 32 18 z" />
+            break;
+        case CardArt.Curse:
+            <path d="M44 6 a26 26 0 1 0 14 34 a20 20 0 1 1 -14 -34 z" />
+            <circle cx="46" cy="22" r="3" />
+            <circle cx="54" cy="30" r="2" />
+            break;
+        case CardArt.Shield:
+            <path d="M32 4 L56 12 V30 C56 46 46 56 32 60 C18 56 8 46 8 30 V12 z" />
+            <path d="M32 12 V52 C42 48 48 40 48 30 V18 z" fill="#FFFFFF" fill-opacity="0.35" />
+            break;
+        case CardArt.Heal:
+            <path d="M32 56 C14 44 6 34 6 22 C6 13 13 7 21 7 C26 7 30 10 32 14 C34 10 38 7 43 7 C51 7 58 13 58 22 C58 34 50 44 32 56 z" />
+            <path d="M29 20 h6 v7 h7 v6 h-7 v7 h-6 v-7 h-7 v-6 h7 z" fill="#FFFFFF" />
+            break;
+        case CardArt.Again:
+            <path d="M32 10 a22 22 0 1 1 -21 15" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
+            <path d="M4 14 L18 30 L22 10 z" />
+            break;
+        case CardArt.Rocks:
+            @* Boulders tumbling down a slope *@
+            <path d="M4 58 L60 58 L60 50 L4 30 z" fill-opacity="0.35" />
+            <circle cx="20" cy="22" r="10" />
+            <circle cx="40" cy="36" r="8" />
+            <circle cx="52" cy="22" r="5" />
+            <path d="M14 18 l5 4 M24 26 l-4 -2" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2" stroke-linecap="round" />
+            break;
+        case CardArt.Market:
+            @* A trader's scales *@
+            <rect x="30" y="8" width="4" height="44" rx="2" />
+            <rect x="18" y="52" width="28" height="6" rx="2" />
+            <rect x="8" y="14" width="48" height="4" rx="2" />
+            <path d="M12 18 L4 36 h16 z M52 18 L44 36 h16 z" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M3 36 h18 a9 6 0 0 1 -18 0 z M43 36 h18 a9 6 0 0 1 -18 0 z" />
+            <circle cx="32" cy="8" r="4" />
+            break;
+        case CardArt.Hand:
+            @* A grabbing hand closing on a coin *@
+            <circle cx="44" cy="16" r="9" fill-opacity="0.45" />
+            <path d="M10 60 V34 c0 -3 4 -3 4 0 V24 c0 -3 5 -3 5 0 v6 V20 c0 -3 5 -3 5 0 v10 V22 c0 -3 5 -3 5 0 v12 l6 -6 c2 -2 6 0 4 3 l-9 13 c-3 5 -6 8 -6 16 z" />
+            <path d="M40 16 h8 M44 12 v8" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2" stroke-linecap="round" />
+            break;
+        case CardArt.Golem:
+            @* A hulking stone figure *@
+            <rect x="22" y="6" width="20" height="14" rx="3" />
+            <rect x="16" y="22" width="32" height="20" rx="4" />
+            <rect x="4" y="22" width="10" height="24" rx="4" />
+            <rect x="50" y="22" width="10" height="24" rx="4" />
+            <rect x="18" y="44" width="11" height="16" rx="3" />
+            <rect x="35" y="44" width="11" height="16" rx="3" />
+            <rect x="26" y="11" width="4" height="3" fill="#FFFFFF" fill-opacity="0.9" />
+            <rect x="34" y="11" width="4" height="3" fill="#FFFFFF" fill-opacity="0.9" />
+            <path d="M24 28 l6 6 M40 26 l-4 8" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round" />
+            break;
+        case CardArt.Meteor:
+            @* A falling star with a fiery tail *@
+            <path d="M6 6 L34 30" stroke="currentColor" stroke-opacity="0.35" stroke-width="10" stroke-linecap="round" />
+            <path d="M14 4 L36 26 M4 16 L26 36" stroke="currentColor" stroke-opacity="0.6" stroke-width="3" stroke-linecap="round" />
+            <circle cx="42" cy="42" r="14" />
+            <circle cx="37" cy="38" r="3" fill="#FFFFFF" fill-opacity="0.5" />
+            <circle cx="47" cy="47" r="2" fill="#FFFFFF" fill-opacity="0.5" />
+            break;
+        case CardArt.Hourglass:
+            <rect x="12" y="4" width="40" height="6" rx="2" />
+            <rect x="12" y="54" width="40" height="6" rx="2" />
+            <path d="M16 10 h32 c0 12 -10 16 -12 22 c2 6 12 10 12 22 h-32 c0 -12 10 -16 12 -22 c-2 -6 -12 -10 -12 -22 z" fill="none" stroke="currentColor" stroke-width="3" />
+            <path d="M21 14 h22 c-2 7 -8 10 -11 14 c-3 -4 -9 -7 -11 -14 z" />
+            <path d="M22 50 c2 -6 8 -8 10 -10 c2 2 8 4 10 10 z" />
+            break;
+    }
+</svg>
+
+@code {
+    [Parameter, EditorRequired] public CardArt Art { get; set; }
+}
